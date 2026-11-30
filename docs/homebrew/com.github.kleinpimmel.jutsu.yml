@@ -29,5 +29,5 @@ screenshots:
     caption: Sign in from the phone
   - url: https://raw.githubusercontent.com/kleinpimmel/jutsu-webos/main/docs/screenshots/search-tv.png
     caption: Search
-  - url: https://raw.githubusercontent.com/kleinpimmel/jutsu-webos/main/docs/screenshots/player-tv.png
-    caption: Player
+  - url: https://raw.githubusercontent.com/kleinpimmel/jutsu-webos/main/docs/screenshots/anime.png
+    caption: Anime page

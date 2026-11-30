@@ -24,7 +24,7 @@
   <img src="docs/screenshots/home.png" width="49%" alt="Home: continue watching and the queue">
   <img src="docs/screenshots/signin.png" width="49%" alt="Sign in by scanning a QR code with the phone">
   <img src="docs/screenshots/search-tv.png" width="49%" alt="Search with the on-screen keyboard, on a real LG OLED">
-  <img src="docs/screenshots/player-tv.png" width="49%" alt="Player controls with opening and ending marks, on a real LG OLED">
+  <img src="docs/screenshots/anime.png" width="49%" alt="Anime page with AniList art, seasons and watched marks, on a real LG OLED">
 </p>
 <p align="center"><sub>Search and player: captured on an LG OLED65E8 (webOS 4.4.3); the video layer is hardware and does not show in captures. Home and sign-in: the desktop preview with sample data.</sub></p>
 
