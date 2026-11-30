@@ -111,6 +111,7 @@ export function Settings() {
   return (
     <div class="settings">
       <h1 class="title">{t("settings.title")}</h1>
+      <p class="settings-credit">{t("settings.credit")}</p>
       <Page class="settings-page" inset={16}>
         <FocusZone id="settings" kind="column">
           <div class="settings-list">

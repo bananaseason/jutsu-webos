@@ -157,8 +157,7 @@ body.pointer-mode .pointer-back[data-focus] {
   display: block;
   width: 6rem;
   height: 6rem;
-  border-radius: 1.25rem;
-  opacity: 0.85;
+  opacity: 0.6;
 }
 .login-col {
   position: absolute;
@@ -297,6 +296,17 @@ body.pointer-mode .pointer-back[data-focus] {
   width: 75rem;
   margin: 0 auto;
   padding: 1rem 0 5rem;
+}
+/* quiet author credit on the title line, right: seen, never in the way (not focusable, never scrolls away) */
+.settings-credit {
+  position: absolute;
+  top: 1rem;
+  right: var(--margin-x);
+  margin: 0;
+  line-height: 3.5rem;
+  font-size: 1.5rem;
+  color: var(--text-3);
+  opacity: 0.6;
 }
 .setting-row {
   --r: var(--r-md);

@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.4] - 2026-11-30
+
+### Changed
+
+- The icon is the orange ring with ▶ again (0.3.3's icon is withdrawn).
+
+### Added
+
+- A quiet author credit at the bottom of Settings.
+
 ## [0.3.3] - 2026-11-30
 
 ### Changed
@@ -84,5 +94,6 @@ First public release.
 - Background service for webOS 4.x (Node 0.12) with a bundled CA store.
 - Releases ship the `.ipk`, a webosbrew-style manifest and a Homebrew Channel repository index (`apps.json`).
 
+[0.3.4]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.4
 [0.3.3]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.3
 [0.3.2]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.2

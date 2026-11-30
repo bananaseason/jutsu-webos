@@ -142,6 +142,7 @@ export const ru = {
   "settings.reduce_motion": "Меньше анимации",
   "settings.about": "О приложении",
   "settings.version": "Версия {v}",
+  "settings.credit": "github.com/kleinpimmel",
   "settings.about_text":
     "Неофициальное приложение с открытым кодом. Не связано с jut.su. github.com/kleinpimmel/jutsu-webos",
   "common.on": "Вкл",
