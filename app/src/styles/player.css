@@ -178,16 +178,6 @@
   border-left: 0.25rem solid #fff;
   border-right: 0.25rem solid #fff;
 }
-.osd-seg-label {
-  position: absolute;
-  left: -0.25rem;
-  top: 1.5rem;
-  font-size: 1.625rem;
-  line-height: 2rem;
-  font-weight: 600;
-  color: var(--text-2);
-  white-space: nowrap;
-}
 .osd-fill {
   position: absolute;
   top: 0;

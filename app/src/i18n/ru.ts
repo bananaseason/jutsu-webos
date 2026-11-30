@@ -91,8 +91,6 @@ export const ru = {
   "player.skip_ending": "Пропустить эндинг",
   "player.opening_skipped": "Опенинг пропущен",
   "player.ending_skipped": "Эндинг пропущен",
-  "player.opening_short": "ОП",
-  "player.ending_short": "ЭД",
   "player.next": "Следующая серия",
   "player.prev": "Предыдущая серия",
   "player.next_in": "Следующая серия через {n} с",

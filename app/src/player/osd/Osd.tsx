@@ -99,11 +99,7 @@ function SeekBar(props: {
             key={g.kind}
             class={"osd-seg is-" + g.kind}
             style={"left:" + pct(g.fromS, dur) + "%;width:" + (pct(g.toS, dur) - pct(g.fromS, dur)) + "%"}
-          >
-            <span class="osd-seg-label">
-              {t(g.kind === "opening" ? "player.opening_short" : "player.ending_short")}
-            </span>
-          </div>
+          />
         ))}
         <div class="osd-fill" style={"transform:scaleX(" + p / 100 + ")"} />
         <div class="osd-thumb" style={"transform:translate3d(" + p + "%,0,0)"}>

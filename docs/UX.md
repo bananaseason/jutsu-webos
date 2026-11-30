@@ -39,7 +39,7 @@ All pixel values are for a **1920×1080** canvas. Screens are authored in `rem` 
 | `--scrim-bottom` | `linear-gradient(to top, rgba(0,0,0,.92) 0, rgba(0,0,0,.6) 60%, rgba(0,0,0,0))` | OSD, hero text | — |
 | `--scrim-left` | `linear-gradient(to right, #000 0, rgba(0,0,0,.85) 40%, rgba(0,0,0,.2) 100%)` | hero / anime-page backdrop | — |
 
-Colour is never the only carrier: watched = check glyph, filler = text tag, error = icon + text, opening = tick caps + «ОП» label.
+Colour is never the only carrier: watched = check glyph, filler = text tag, error = icon + text, opening/ending = a taller segment with tick caps (no text label: the owner found «ОП»/«ЭД» noisy, 2026-11-30).
 
 ### 1.2 Typography
 
@@ -355,11 +355,10 @@ Full-screen video on `#000`. Nothing but video when idle. OSD (shown on any key/
                                                                    │ опенинг ▶    │
  y800 scrim bottom 280 px                                          └──────────────┘
  y860  0:12:41 ▕▓▓▓▓▓▓▓▓▓│████░░░░░░░░░░░░░░░░░░░│░░░░░░░░░░▏ 0:23:40   bar 1728×8 (12 focused), thumb knob 28
-                        ОП                       ЭД          (26, text-2, under the segments)
  y920  [⏪10] [ ▶/⏸ ] [10⏩]   [⏮] [⏭ Следующая серия]            [ 1080p ]   (icon 96, quality chip 80)
 ```
 
-- Progress bar: track `rgba(255,255,255,.35)`, played `accent`. **Opening / ending segments**: drawn 12 px high (4 px taller than the bar) with 4 px white end-caps and the labels «ОП» / «ЭД» beneath; segment fill = `rgba(255,255,255,.6)` on the unplayed part. Not a colour-only mark (shape + label). Focusing the bar shows a tooltip with the time and, over a segment, «Опенинг» / «Эндинг».
+- Progress bar: track `rgba(255,255,255,.35)`, played `accent`. **Opening / ending segments**: drawn 12 px high (4 px taller than the bar) with 4 px white end-caps (no labels); segment fill = `rgba(255,255,255,.6)` on the unplayed part. Not a colour-only mark (shape: taller + end caps). Focusing the bar shows a tooltip with the time and, over a segment, «Опенинг» / «Эндинг».
 - Control row order (left → right): −10 s, play/pause, +10 s, previous episode (if any), next episode (with label), spacer, quality chip. Focus starts on play/pause; Up → bar; Down from the bar → buttons (last used); Left/Right on the bar seeks ±10 s with a preview time bubble, committed 600 ms after the last press or on OK.
 - Keys with the OSD **hidden**: OK = pause/play (and shows OSD), Left/Right = −10/+10 s (hold: 10 → 30 → 60 s steps), Up/Down = show OSD, CH± = prev/next episode, FF/RW ±30 s. If the skip toast is on screen, **OK = skip**.
 - **Skip opening toast** («Пропустить опенинг»): appears when playback enters `video_intro_start…intro_end`, bottom-right (x 1376–1824, y 800), `r-lg`, accent fill, `accent-ink` text 32/600 + ▶ glyph, auto-focused but non-modal. It stays for 8 s (or until the opening ends), then fades. Skipping seeks to `intro_end`, shows «Опенинг пропущен» 2 s.
@@ -483,7 +482,6 @@ Show skeletons after 150 ms of waiting (no flash on a fast reply); full-screen s
 | `player.back10` / `player.fwd10` | Назад на 10 секунд / Вперёд на 10 секунд |
 | `player.skip_opening` / `player.skip_ending` | Пропустить опенинг / Пропустить эндинг |
 | `player.opening_skipped` / `player.ending_skipped` | Опенинг пропущен / Эндинг пропущен |
-| `player.opening_short` / `player.ending_short` | ОП / ЭД |
 | `player.next` / `player.prev` | Следующая серия / Предыдущая серия |
 | `player.next_in` | Следующая серия через {n} с |
 | `player.watch_now` / `player.cancel` | Смотреть сейчас / Отмена |
@@ -525,7 +523,7 @@ Show skeletons after 150 ms of waiting (no flash on a fast reply); full-screen s
 - [ ] Text on images (hero, OSD, tile labels) always sits on a scrim or below the tile, never directly on a poster; minimum scrim opacity under text 0.6.
 - [ ] Sizes: body ≥ 28 px, titles 40–56 px, nothing below 26 px; hit areas ≥ 80 px.
 - [ ] Focus visible on every interactive element from 3 m: 1.04–1.12 scale, 4 px white + 4 px accent ring, inverted fill on small controls; verified at 1280×720 too.
-- [ ] No information by colour alone: watched (check glyph), filler (text tag), Jutsu+ (lock + tag), toggles (words «Вкл/Выкл»), errors (icon + text), opening/ending (taller segment + «ОП»/«ЭД»), mic state (glyph + text).
+- [ ] No information by colour alone: watched (check glyph), filler (text tag), Jutsu+ (lock + tag), toggles (words «Вкл/Выкл»), errors (icon + text), opening/ending (taller segment + end caps), mic state (glyph + text).
 - [ ] Focus is never lost: remove/refresh/popup-close paths tested; Back always has a defined target; no keyboard trap (the on-screen keyboard has Back = to the field).
 - [ ] Reduced motion: setting «Меньше анимации» turns off scale, pulses, countdown bar animation, row/page scroll animation; essential state changes remain (text).
 - [ ] Flashing: nothing flashes more than 3 times/s; the only loop is the skeleton pulse (0.8 Hz) and the spinner.
