@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Sharp posters and banners from AniList (Kitsu as a fallback for banners), matched to the jut.su anime: Home hero,
+  poster tiles, the anime page. The site's thumbnail shows first and stays when there is no confident match. Images
+  load through a loopback proxy on the TV when its browser does not trust the image host's certificate.
+
 ## [0.1.0] - 2026-11-30
 
 First public release.

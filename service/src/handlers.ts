@@ -400,16 +400,14 @@ export function createHandlers(deps: HandlerDeps = {}): HandlerTable {
         if (raw.length > MAX_ITEMS) throw bad("at most " + MAX_ITEMS + " items");
         const items: ArtworkQuery[] = raw.map((it) => cleanArtworkQuery(it));
         const enrich: ResolveDeps["enrich"] = async (slug) => {
+          // the facts block only (never throws, works for franchise hubs too); a cached full page is used when there
           const hit = fresh(animeCache, userKey(c) + "|" + slug, ANIME_TTL_MS);
-          const d = hit || site.parseAnime(await c.get("/" + slug + "/"), slug);
-          let episodes = 0;
-          d.seasons.forEach((g) => g.episodes.forEach((e) => (episodes += e.kind === "episode" ? 1 : 0)));
-          const years = (d.years || "").match(/\d{4}/g) || [];
-          return {
-            original: d.originalTitle,
-            years: years.map((y) => parseInt(y, 10)),
-            episodes: episodes || undefined,
-          };
+          if (hit) {
+            const y = (hit.years || "").match(/\d{4}/g) || [];
+            return { original: hit.originalTitle, years: y.map((v) => parseInt(v, 10)) };
+          }
+          const facts = site.parseAnimeFacts(await c.get("/" + slug + "/"));
+          return { original: facts.originalTitle, years: facts.years };
         };
         const t0 = Date.now();
         const art = await resolveArtwork(items, {

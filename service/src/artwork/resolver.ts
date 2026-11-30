@@ -123,7 +123,9 @@ export async function resolveArtwork(
             q.slug +
             " -> anilist " +
             hit.cand.id +
-            " (" +
+            " «" +
+            (hit.cand.titles[0] || "?") +
+            "» (" +
             hit.strategy +
             " " +
             Math.round(hit.score) +
