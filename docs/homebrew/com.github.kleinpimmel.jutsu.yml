@@ -1,0 +1,33 @@
+# Package entry for https://github.com/webosbrew/apps-repo (packages/com.github.kleinpimmel.jutsu.yml).
+# Not submitted yet; until then the app is installable from its own Homebrew Channel repository:
+#   Homebrew Channel → Settings → Extra repositories →
+#   https://github.com/kleinpimmel/jutsu-webos/releases/latest/download/apps.json
+title: Jutsu
+iconUri: https://raw.githubusercontent.com/kleinpimmel/jutsu-webos/main/assets/icon-160.png
+manifestUrl: https://github.com/kleinpimmel/jutsu-webos/releases/latest/download/com.github.kleinpimmel.jutsu.manifest.json
+category: multimedia
+pool: main
+requirements:
+  webosRelease: '>=4.0'
+description: |
+  Unofficial client for jut.su, the Russian-language anime site, built for the TV remote.
+  It signs in with the viewer's own jut.su account and plays only what that account can play
+  in a browser; nothing is hosted or proxied by the app's author.
+
+  - Sign in from the phone: scan a QR code, type the login on the phone, the TV signs in
+  - Continue watching, the «На очереди» queue and new episodes from the account
+  - Voice search with the Magic Remote, on-screen Russian/Latin keyboard, catalogue filters
+  - Player: resume, skip opening/ending, next episode with a countdown, quality choice
+  - Progress synced back to jut.su the way the site's own player does it
+  - Runs entirely on the TV (webOS 4.x and newer), no server needed
+
+  Developed with AI assistance (Claude Code) and tested on an LG OLED65E8 (webOS 4.4.3).
+screenshots:
+  - url: https://raw.githubusercontent.com/kleinpimmel/jutsu-webos/main/docs/screenshots/home.png
+    caption: Home
+  - url: https://raw.githubusercontent.com/kleinpimmel/jutsu-webos/main/docs/screenshots/signin.png
+    caption: Sign in from the phone
+  - url: https://raw.githubusercontent.com/kleinpimmel/jutsu-webos/main/docs/screenshots/search-tv.png
+    caption: Search
+  - url: https://raw.githubusercontent.com/kleinpimmel/jutsu-webos/main/docs/screenshots/player-tv.png
+    caption: Player
