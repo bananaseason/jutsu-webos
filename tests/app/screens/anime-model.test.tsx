@@ -9,6 +9,7 @@ import {
   locateEpisode,
   primaryAction,
   primaryLabel,
+  seasonTabLabel,
 } from "../../../app/src/screens/anime-model";
 
 function eps(
@@ -165,5 +166,21 @@ describe("arc pages and landing on an episode", () => {
   it("locateEpisode finds the tab and the index", () => {
     expect(locateEpisode(arcs, "a/season-2/episode-5.html")).toEqual({ season: 1, index: 4 });
     expect(locateEpisode(arcs, "nope")).toBeNull();
+  });
+});
+
+describe("the site's queue and season labels", () => {
+  it("«Продолжить» follows the account's «На очереди» episode when it is in the list", () => {
+    const list = eps(2, 13, [1, 2, 3, 4]);
+    [5, 6, 7, 8, 9].forEach((n) => (list[n - 1].progressPct = 10));
+    const d = anime([{ title: "2 сезон", season: 2, episodes: list }]);
+    expect(primaryAction(d).target?.ep.number).toBe(5);
+    expect(primaryAction(d, "a/season-2/episode-9.html").target?.ep.number).toBe(9);
+    expect(primaryAction(d, "a/season-2/episode-2.html").target?.ep.number).toBe(5); // finished: ignored
+  });
+  it("«Кусочек (2 сезон)» reads «2 сезон · Кусочек»", () => {
+    expect(seasonTabLabel("Кусочек (2 сезон)")).toBe("2 сезон · Кусочек");
+    expect(seasonTabLabel("1 сезон")).toBe("1 сезон");
+    expect(seasonTabLabel("Арка Ист-Блю")).toBe("Арка Ист-Блю");
   });
 });

@@ -88,12 +88,15 @@
   overflow: hidden;
 }
 
+/* The strip clips sideways (it scrolls), so it needs room above and below for the focused chip: scaled up, with its
+   focus ring outside (seen on the TV: ring and text cut at the top and bottom). */
 .season-tabs {
   position: relative;
-  margin-top: 2.5rem;
+  margin-top: 1.75rem;
+  margin-bottom: -0.75rem;
   margin-left: -1rem;
   margin-right: calc(-1 * var(--margin-x));
-  padding: 0.75rem 0 0.75rem 1rem;
+  padding: 1.5rem 0 1.5rem 1rem;
   overflow: hidden;
 }
 .season-track {
@@ -112,6 +115,9 @@
 .season-track .chip-label {
   overflow: hidden;
   text-overflow: ellipsis;
+  /* the TV's Cyrillic font is taller than its line box: room for «у», «(» and accents */
+  line-height: 3.25rem;
+  padding: 0 0.125rem;
 }
 
 .ep-grid {

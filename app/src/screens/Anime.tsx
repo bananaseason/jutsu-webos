@@ -4,6 +4,7 @@ import { engine, FocusZone } from "../focus";
 import { t } from "../i18n/ru";
 import { nav } from "../nav";
 import { call, isServiceError } from "../platform/bridge";
+import { storage } from "../platform/storage";
 import { Button, Chip } from "../ui/Button";
 import { EpisodeCard } from "../ui/Cards";
 import { Dialog } from "../ui/Dialog";
@@ -19,6 +20,7 @@ import {
   locateEpisode,
   primaryAction,
   primaryLabel,
+  seasonTabLabel,
 } from "./anime-model";
 import { bgImage, PointerBack } from "./parts";
 import "../styles/screens-anime.css";
@@ -96,7 +98,7 @@ function SeasonTabs(props: {
                 return true;
               }}
             >
-              {g.title}
+              {seasonTabLabel(g.title)}
             </Chip>
           ))}
           <div class="season-end" />
@@ -179,7 +181,7 @@ export function Anime(props: { slug?: string; episodePath?: string }) {
       : place
         ? place.season
         : cached
-          ? initialSeason(cached, primaryAction(cached))
+          ? initialSeason(cached, primaryAction(cached, queuePathFor(cached.slug)))
           : 0,
   );
   const [scrollY, setScrollY] = useState(0);
@@ -213,7 +215,7 @@ export function Anime(props: { slug?: string; episodePath?: string }) {
           setFocusPath(wantPath);
         }
         setData(d);
-        if (!userPickedSeason.current) setSeason(initialSeason(d, primaryAction(d)));
+        if (!userPickedSeason.current) setSeason(initialSeason(d, primaryAction(d, queuePathFor(d.slug))));
       },
       (e) => {
         if (alive.current) setErrCode(isServiceError(e) ? e.code : "network");
@@ -229,7 +231,7 @@ export function Anime(props: { slug?: string; episodePath?: string }) {
     };
   }, [slug]);
 
-  const primary = useMemo(() => (data ? primaryAction(data) : null), [data]);
+  const primary = useMemo(() => (data ? primaryAction(data, queuePathFor(data.slug)) : null), [data]);
   const groups = data ? data.seasons : [];
   const sIdx = Math.min(season, Math.max(0, groups.length - 1));
   const episodes = groups[sIdx] ? groups[sIdx].episodes : [];
@@ -383,4 +385,12 @@ export function Anime(props: { slug?: string; episodePath?: string }) {
       ) : null}
     </div>
   );
+}
+
+/** the episode of this anime in the account's «На очереди» (the last Home data), if any */
+function queuePathFor(slug: string): string | null {
+  const home = storage.getHomeCache();
+  if (!home) return null;
+  for (const q of home.queue) if (q.slug === slug) return q.episodePath;
+  return null;
 }

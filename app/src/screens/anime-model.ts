@@ -30,8 +30,14 @@ export interface Primary {
  * after the last watched one; everything watched → «Смотреть сначала». Films do not count unless the anime has no
  * episodes (a film that is left after the last episode must not hold «Продолжить»).
  */
-export function primaryAction(d: AnimeDetails): Primary {
+export function primaryAction(d: AnimeDetails, queuePath?: string | null): Primary {
   const all = flattenEpisodes(d);
+  // The site's own «На очереди» tile for this anime (from Home) wins: the anime page only shows which episodes were
+  // started, not which one the viewer is on (live 2026-11-30: s2e5…e9 all started; the queue says e9).
+  if (queuePath) {
+    for (let i = 0; i < all.length; i++)
+      if (all[i].ep.path === queuePath && !all[i].ep.watched) return { kind: "continue", target: all[i] };
+  }
   const eps = all.filter((x) => x.ep.kind === "episode");
   const pool = eps.length > 0 ? eps : all;
   if (pool.length === 0) return { kind: "first", target: null };
@@ -100,4 +106,10 @@ export function locateEpisode(d: AnimeDetails, path: string): { season: number; 
     if (index >= 0) return { season, index };
   }
   return null;
+}
+
+/** «Кусочек (2 сезон)» (the site's heading) → «2 сезон · Кусочек»; other titles as they are. */
+export function seasonTabLabel(title: string): string {
+  const m = /^(.+?)\s*\((\d+)\s*сезон\)$/.exec(title.trim());
+  return m ? m[2] + " сезон · " + m[1] : title;
 }
