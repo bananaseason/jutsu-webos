@@ -156,6 +156,9 @@ Contributions are welcome. Please run `npm run lint && npm test` before opening 
 Install. Или скачайте `.ipk` из [релизов](https://github.com/kleinpimmel/jutsu-webos/releases/latest) и поставьте через
 webOS Dev Manager или `ares-install`.
 
+**Home Assistant:** интеграция [Jutsu TV](https://github.com/kleinpimmel/jutsu-ha) запускает серии в этом приложении (голосом,
+из Telegram или с дашборда).
+
 **Логин и пароль** хранятся только на телевизоре и никуда, кроме jut.su, не отправляются. Нужен ли Jutsu+ — так же, как
 на сайте: серии, закрытые Jutsu+, без подписки не играют.
 
