@@ -63,6 +63,8 @@ export interface ControllerOptions {
   path: string;
   /** episodes autoplayed in a row before this one with no key press */
   autoplayChain: number;
+  /** start at 0:00 instead of the site's saved position (deep link `fromStart`) */
+  fromStart?: boolean;
   /** replace the player with the next episode (`chain` = the new autoplayChain) */
   onNext: (nextPath: string, chain: number) => void;
   /** the viewer cancelled the countdown: go to the anime page, focused on `focusPath` (the next episode) */
@@ -321,7 +323,7 @@ export class PlayerController {
     this.lateErrors = 0;
     this.endMarked = false;
     this.makeTracker(false);
-    const startAt = resumePoint(details);
+    const startAt = this.opts.fromStart ? 0 : resumePoint(details);
     this.startAt = startAt;
     this.lastPos = startAt;
     this.set({

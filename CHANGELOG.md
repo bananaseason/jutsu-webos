@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-11-30
+
+### Added
+
+- Deep link `fromStart: true` on `play`: start the episode at 0:00 instead of the site's saved position («шестую серию
+  сначала» by voice through Home Assistant).
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
@@ -63,6 +70,7 @@ First public release.
 - Background service for webOS 4.x (Node 0.12) with a bundled CA store.
 - Releases ship the `.ipk`, a webosbrew-style manifest and a Homebrew Channel repository index (`apps.json`).
 
+[0.3.1]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.1
 [0.3.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.0
 [0.2.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.2.0
 [0.1.1]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.1.1

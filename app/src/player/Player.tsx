@@ -29,6 +29,8 @@ export interface PlayerProps {
   autoplayChain?: number;
   /** the episode the player was opened with (where the anime page returns focus after an autoplay chain) */
   firstPath?: string;
+  /** start at 0:00, ignoring the site's saved position (deep link `fromStart`, e.g. «шестую серию сначала») */
+  fromStart?: boolean;
 }
 
 // desktop dev only (`__DEV__` is false in production builds): lets a headless browser open the player with props
@@ -161,6 +163,7 @@ export function Player(props: PlayerProps) {
     const ctl = new PlayerController(video as unknown as VideoLike, deps, {
       path: props.path,
       autoplayChain: props.autoplayChain || 0,
+      fromStart: !!props.fromStart,
       onNext: (nextPath, chain) =>
         nav.replace("player", { path: nextPath, slug: slug(), autoplayChain: chain, firstPath }),
       onToAnime: (focusPath) => toAnimePage(slug(), currentPath(), firstPath, focusPath),

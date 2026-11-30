@@ -6,6 +6,7 @@ The app accepts webOS launch parameters, on a cold start (`PalmSystem.launchPara
 | params | what the app does |
 | --- | --- |
 | `{"action": "play", "path": "horimiya/season-2/episode-8.html", "slug": "horimiya", "title": "Хоримия"}` | plays that episode on the TV (resume from the site's saved position, progress written back to jut.su as usual); `slug` and `title` are optional, `path` may also be a full `https://jut.su/…` URL |
+| `{"action": "play", "path": "…/episode-6.html", "fromStart": true}` | the same, but from 0:00, ignoring the site's saved position (since 0.3.1); progress is saved as usual from there |
 | `{"action": "anime", "slug": "horimiya"}` | opens the anime page |
 | `{"action": "home"}` | Home |
 

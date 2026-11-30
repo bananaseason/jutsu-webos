@@ -21,6 +21,13 @@ describe("deep-link launch parameters", () => {
       title: "Ван Пис",
     });
   });
+  it('play with fromStart (also as from_start / "true")', () => {
+    const base = { action: "play", path: "horimiya/season-2/episode-6.html" };
+    expect(parseLaunch({ ...base, fromStart: true })).toEqual({ ...base, slug: "horimiya", fromStart: true });
+    expect(parseLaunch({ ...base, from_start: true })).toMatchObject({ fromStart: true });
+    expect(parseLaunch({ ...base, fromStart: "true" })).toMatchObject({ fromStart: true });
+    expect(parseLaunch({ ...base, fromStart: false })).not.toHaveProperty("fromStart");
+  });
   it("anime and home", () => {
     expect(parseLaunch({ action: "anime", slug: "horimiya" })).toEqual({ action: "anime", slug: "horimiya" });
     expect(parseLaunch({ action: "home" })).toEqual({ action: "home" });

@@ -3,7 +3,8 @@
 // `webostv.command` → `system.launcher/launch` {id: APP_ID, params: {...}} (docs/INTEGRATION.md).
 //
 // Accepted shapes (flat, or under a `jutsu` key):
-//   {"action": "play",  "path": "horimiya/season-2/episode-8.html", "slug"?: "horimiya", "title"?: "Хоримия"}
+//   {"action": "play",  "path": "horimiya/season-2/episode-8.html", "slug"?: "horimiya", "title"?: "Хоримия",
+//    "fromStart"?: true}   (fromStart: begin at 0:00 instead of the site's saved position; since 0.3.1)
 //   {"action": "anime", "slug": "horimiya"}
 //   {"action": "home"}
 // Anything else is ignored (the app just comes to the front).
@@ -11,7 +12,7 @@ import { nav } from "../nav";
 import { storage } from "./storage";
 
 export type LaunchIntent =
-  | { action: "play"; path: string; slug?: string; title?: string }
+  | { action: "play"; path: string; slug?: string; title?: string; fromStart?: boolean }
   | { action: "anime"; slug: string }
   | { action: "home" };
 
@@ -44,7 +45,10 @@ export function parseLaunch(raw: unknown): LaunchIntent | null {
     const slug = str(o.slug) || clean.split("/")[0];
     if (!RE_SLUG.test(slug)) return null;
     const title = str(o.title);
-    return title ? { action: "play", path: clean, slug, title } : { action: "play", path: clean, slug };
+    const intent: LaunchIntent = { action: "play", path: clean, slug };
+    if (title) intent.title = title;
+    if (o.fromStart === true || o.fromStart === "true" || o.from_start === true) intent.fromStart = true;
+    return intent;
   }
   if (action === "anime") {
     const slug = str(o.slug);
@@ -65,7 +69,12 @@ export function applyIntent(intent: LaunchIntent): void {
   }
   nav.reset("home");
   if (intent.action === "play")
-    nav.push("player", { path: intent.path, slug: intent.slug, title: intent.title });
+    nav.push("player", {
+      path: intent.path,
+      slug: intent.slug,
+      title: intent.title,
+      fromStart: intent.fromStart,
+    });
   else if (intent.action === "anime") nav.push("anime", { slug: intent.slug });
 }
 

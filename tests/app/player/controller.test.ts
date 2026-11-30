@@ -176,6 +176,7 @@ function rig(
   r.ctl = new PlayerController(video, deps, {
     path: "demo/season-1/episode-3.html",
     autoplayChain: opts.chain || 0,
+    fromStart: (opts as { fromStart?: boolean }).fromStart,
     onNext: (path, chain) => r.next.push({ path, chain }),
     onToAnime: () => void r.toAnime++,
   });
@@ -224,6 +225,14 @@ describe("start", () => {
     r.video.frame();
     await r.video.playFor(1);
     expect(progress(r)).toEqual([]); // nothing saved before 37 s
+  });
+
+  it("fromStart (deep link «сначала») ignores the saved position and starts at 0:00", async () => {
+    const r = rig({ episodes: [episode({ resumeS: 300 })], fromStart: true } as Parameters<typeof rig>[0]);
+    await r.ctl.start();
+    r.video.meta(1420);
+    expect(r.video.currentTime).toBe(0);
+    expect(r.notices.join(" ")).not.toContain("4:55");
   });
 
   it("an episode that starts inside the opening with «Пропускать опенинги» begins past it", async () => {
