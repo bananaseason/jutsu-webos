@@ -24,29 +24,9 @@ export const QR_DIM_MS = 120000;
 
 type Field = "login" | "password";
 
+/** The app icon (largeIcon.png, rendered from assets/icon.png next to index.html). */
 function Mark() {
-  return (
-    <svg class="login-mark" viewBox="0 0 512 512" width="96" height="96" aria-hidden="true">
-      <circle
-        cx="256"
-        cy="256"
-        r="150"
-        fill="none"
-        stroke="#FF6B3D"
-        stroke-width="40"
-        stroke-linecap="round"
-        stroke-dasharray="750 193"
-        transform="rotate(-20 256 256)"
-      />
-      <path
-        d="M214 184v144l128-72z"
-        fill="#F2F2F5"
-        stroke="#F2F2F5"
-        stroke-width="20"
-        stroke-linejoin="round"
-      />
-    </svg>
-  );
+  return <img class="login-mark" src="largeIcon.png" width={96} height={96} alt="" aria-hidden="true" />;
 }
 
 /** the first letter key (not the digit row): where «Ввести с пульта» lands */

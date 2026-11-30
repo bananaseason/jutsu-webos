@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.3] - 2026-11-30
+
+### Changed
+
+- New app icon: a TV with a ninja mask and a ▶ (launcher, Homebrew Channel, splash and the sign-in screen).
+
 ## [0.3.2] - 2026-11-30
 
 ### Changed
@@ -78,4 +84,5 @@ First public release.
 - Background service for webOS 4.x (Node 0.12) with a bundled CA store.
 - Releases ship the `.ipk`, a webosbrew-style manifest and a Homebrew Channel repository index (`apps.json`).
 
+[0.3.3]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.3
 [0.3.2]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.2

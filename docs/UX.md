@@ -533,24 +533,16 @@ Show skeletons after 150 ms of waiting (no flash on a fast reply); full-screen s
 - [ ] Voice: the mic button never traps the user; errors say what to do next.
 - [ ] Pointer: all controls reachable and operable by the Magic Remote pointer and wheel; every control also reachable by arrows.
 
-## 7. App icon and splash brief
+## 7. App icon and splash
 
-**Idea:** an original abstract mark: an *open ring* (a seal / the arc of a swing) around a *play triangle*. No letters, no characters, nothing from jut.su.
-Reads at 80×80 (ring stroke ≈ 6 px) and 130×130.
+**Icon** (since 0.3.3): `assets/icon.png`, 512×512, opaque, full-bleed near-black tile with a purple
+TV frame, a white ninja mask with green eyes and a green ▶. No rounded corners in the file: the launcher applies its own
+mask. The build renders `icon.png` 80×80 and `largeIcon.png` 130×130 from it (`scripts/icons.mjs`, resvg);
+`node scripts/icons.mjs` refreshes `assets/icon-160.png`, the Homebrew Channel / README icon served from the repo.
 
-**Icon geometry** (viewBox `0 0 512 512`, assets/icon.svg; export PNG 130×130 for `largeIcon`, 80×80 for `icon`):
+**Splash / background** (`assets/splash.svg`, 1920×1080, `splashBackground` of the app): pure `#000`, the icon at
+260 px with 56 px rounded corners centred slightly above the middle (x 960, y 480), the word «jutsu» in 56/700 `text-2`
+letter-spaced below it (y 760) and the line «неофициальный клиент для webOS» in `text-3`. OLED-friendly: dark, small
+bright area, no animation required (the app fades it out over 320 ms when the home data is ready).
 
-| Element | Spec |
-|---|---|
-| Tile | full-bleed square `#0B0B10` (the launcher applies its own mask; no rounded corners, no border) |
-| Ring | circle centre (256,256), r 150, stroke `#FF6B3D`, width 40, round caps, dash `750 193`, rotated −20° about the centre → the gap sits at the upper right (≈ 12–2 o'clock) |
-| Play triangle | points (214,184) (214,328) (342,256), fill + 20 px stroke `#F2F2F5`, `stroke-linejoin: round` (rounded corners); optically centred (centroid ≈ x 257) |
-| Safe zone | all marks stay within 98…414 px (≥ 19 % padding) so any launcher mask is safe |
-| Contrast | accent ring on `#0B0B10` ≈ 7:1; triangle ≈ 17:1; reads in monochrome too |
-
-**Splash / background** (assets/splash.svg, 1920×1080, `bgImage` of the app): pure `#000`, a faint 840 px ring (`#16161D`, 6 px) behind the mark, the mark at 260 px
-centred slightly above the middle (x 960, y 480), the word «jutsu» in 56/700 `text-2` letter-spaced below it (y 760) and the line «неофициальный клиент для webOS» in `text-3`.
-OLED-friendly: dark, small bright area, no animation required (the app fades it out over 320 ms when the home data is ready).
-
-`appinfo.json` fields: `"icon": "assets/icon-80.png"`, `"largeIcon": "assets/icon-130.png"`, `"bgImage": "assets/splash.png"`, `"bgColor": "#000000"`.
-Generate the PNGs from the SVGs in the build step (`rsvg-convert -w 80 …`); keep the SVGs as the source of truth.
+**Sign-in screen:** the same icon (`largeIcon.png`) at 96 px, 20 px corners, opacity 0.85, top left.

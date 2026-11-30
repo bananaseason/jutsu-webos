@@ -1,14 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080" width="1920" height="1080">
   <title>jutsu-webos splash</title>
   <rect width="1920" height="1080" fill="#000000"/>
-  <!-- faint outer ring: the icon's ring at large scale, nearly invisible on OLED -->
-  <circle cx="960" cy="480" r="420" fill="none" stroke="#16161D" stroke-width="6"/>
-  <!-- the mark, 260 px (icon geometry scaled by 0.5078) -->
-  <g transform="translate(830 350) scale(0.5078)">
-    <circle cx="256" cy="256" r="150" fill="none" stroke="#FF6B3D" stroke-width="40"
-            stroke-linecap="round" stroke-dasharray="750 193" transform="rotate(-20 256 256)"/>
-    <path d="M214 184 L214 328 L342 256 Z" fill="#F2F2F5" stroke="#F2F2F5" stroke-width="20" stroke-linejoin="round"/>
-  </g>
+  <!-- the app icon (assets/icon.png), 260 px, centred slightly above the middle; scripts/icons.mjs inlines it -->
+  <clipPath id="tile"><rect x="830" y="350" width="260" height="260" rx="56"/></clipPath>
+  <image x="830" y="350" width="260" height="260" href="icon.png" xlink:href="icon.png" clip-path="url(#tile)"/>
   <text x="960" y="760" text-anchor="middle" font-family="'LG Smart UI','Roboto','Helvetica Neue',Arial,sans-serif"
         font-size="56" font-weight="700" letter-spacing="6" fill="#B4B4C0">jutsu</text>
   <text x="960" y="820" text-anchor="middle" font-family="'LG Smart UI','Roboto','Helvetica Neue',Arial,sans-serif"
