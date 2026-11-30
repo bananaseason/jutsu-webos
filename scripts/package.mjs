@@ -50,7 +50,7 @@ const index = {
       iconUri,
       manifestUrl: `${repo}/releases/latest/download/${manifestName}`,
       manifest,
-      category: "multimedia",
+      category: "streaming",
       pool: "main",
       shortDescription: "Аниме с jut.su на LG webOS: продолжить, очередь, поиск голосом, пропуск опенингов",
       description:

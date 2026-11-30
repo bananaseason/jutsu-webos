@@ -5,7 +5,7 @@
 title: Jutsu
 iconUri: https://raw.githubusercontent.com/kleinpimmel/jutsu-webos/main/assets/icon-160.png
 manifestUrl: https://github.com/kleinpimmel/jutsu-webos/releases/latest/download/com.github.kleinpimmel.jutsu.manifest.json
-category: multimedia
+category: streaming
 pool: main
 requirements:
   webosRelease: '>=4.0'
