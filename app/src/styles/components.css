@@ -226,6 +226,9 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  /* one long Russian word («Низкоквалифицированный») must wrap, not run out of the tile uncut */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
   color: var(--text);
 }
 .card-label {

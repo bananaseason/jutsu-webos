@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Season tabs on the anime page were clipped at the top and bottom when focused.
+- A long one-word title ran out of its tile without an ellipsis; it wraps and is clamped now.
 - «Продолжить» on the anime page follows the account's «На очереди» episode; a season the site calls «Кусочек (2 сезон)»
   reads «2 сезон · Кусочек».
 
