@@ -1,0 +1,125 @@
+/* Design tokens (docs/UX.md §1). Authored in rem: 1rem = 16px at 1920 wide, scales with the viewport. */
+html {
+  font-size: calc(100vw / 120);
+}
+
+:root {
+  --bg: #000000;
+  --surface-1: #0d0d12;
+  --surface-2: #16161d;
+  --surface-3: #21212b;
+  --line: #33333f;
+  --line-strong: #6b6b7a;
+  --text: #f2f2f5;
+  --text-2: #b4b4c0;
+  --text-3: #8a8a99;
+  --accent: #ff6b3d;
+  --accent-ink: #0a0a0a;
+  --ok: #4ade80;
+  --warn: #ffc53d;
+  --err: #ff5c5c;
+  --focus: #ffffff;
+  --scrim-bottom: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0, rgba(0, 0, 0, 0.6) 60%, rgba(0, 0, 0, 0));
+  --scrim-left: linear-gradient(to right, #000 0, rgba(0, 0, 0, 0.85) 40%, rgba(0, 0, 0, 0.2) 100%);
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+  --s9: 6rem;
+  --r-sm: 0.5rem;
+  --r-md: 0.75rem;
+  --r-lg: 1.5rem;
+  --r-pill: 62rem;
+  --margin-x: 6rem;
+  --margin-y: 3.375rem;
+  --row-pad: 1rem;
+  --hit-min: 5rem;
+
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --font: "LG Smart UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.75rem; /* body 28 */
+  line-height: 2.5rem; /* 40 */
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+}
+
+body.pointer-mode {
+  cursor: auto;
+}
+
+#root {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+.display {
+  font-size: 3.5rem;
+  line-height: 4rem;
+  font-weight: 700;
+}
+.title {
+  font-size: 3rem;
+  line-height: 3.5rem;
+  font-weight: 700;
+}
+.h2 {
+  font-size: 2.5rem;
+  line-height: 3rem;
+  font-weight: 600;
+}
+.body-lg {
+  font-size: 2rem;
+  line-height: 2.75rem;
+}
+.tag {
+  font-size: 1.625rem;
+  line-height: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Reduce motion (setting «Меньше анимации»; prefers-reduced-motion does not exist in Chromium 53) */
+.reduce-motion *,
+.reduce-motion *::after,
+.reduce-motion *::before {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation: none !important;
+}
+.reduce-motion .focusable[data-focus] {
+  transform: none !important;
+}

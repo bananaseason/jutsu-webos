@@ -1,0 +1,12 @@
+node_modules
+dist/
+coverage/
+*.ipk
+.DS_Store
+.env
+# never commit real sessions or credentials
+tests/fixtures/private/
+*.cookies.json
+dist-dev/
+.shots/
+.review/

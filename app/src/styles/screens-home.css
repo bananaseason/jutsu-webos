@@ -1,0 +1,151 @@
+/* Home (UX §3.2). Flexbox only; rem = px / 16. */
+.home {
+  padding: 1rem 0 10rem;
+}
+.home .row {
+  margin-top: 2rem;
+  margin-bottom: 0;
+}
+.home-loading {
+  padding-top: 3rem;
+}
+.home-skeleton {
+  margin-bottom: 2rem;
+}
+
+.home-hero {
+  position: relative;
+  height: 23rem;
+  margin: 0 var(--margin-x);
+}
+.home-hero-art,
+.home-hero-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 68.75rem;
+  border-radius: var(--r-lg);
+}
+.home-hero-art {
+  background-size: cover;
+  background-position: center 22%;
+  background-color: var(--surface-2);
+  opacity: 0.35;
+}
+.home-hero-scrim {
+  background: var(--scrim-left);
+}
+.home-hero-text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 54rem;
+  padding-top: 1.5rem;
+}
+.home-hero-title {
+  max-height: 8rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.home-hero-meta {
+  margin-top: 0.5rem;
+  color: var(--text-2);
+}
+.home-hero-progress {
+  display: flex;
+  align-items: center;
+  margin-top: 0.75rem;
+  color: var(--text-2);
+}
+.home-hero-bar {
+  position: relative;
+  width: 30rem;
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+.home-hero-pct {
+  margin-left: 1rem;
+}
+.home-hero-actions {
+  display: flex;
+  margin-top: 1.5rem;
+}
+.home-hero-actions .btn {
+  margin-right: 2rem;
+}
+
+/* the continue / new rows use 16:9 cards cut from posters / previews */
+.home-wide .card-img {
+  background-position: center 20%;
+}
+.home-wide .card-title {
+  height: 2.5rem;
+  white-space: nowrap;
+  display: block;
+  text-overflow: ellipsis;
+}
+
+.home-cta {
+  margin: 2rem var(--margin-x) 0;
+  padding: 2rem 2.5rem;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.home-cta-text {
+  font-size: 2rem;
+  line-height: 2.75rem;
+}
+.home-cta-actions {
+  margin-top: 1.5rem;
+  display: flex;
+}
+
+.home-banner {
+  display: flex;
+  align-items: center;
+  margin: 0 var(--margin-x) 1rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.home-banner-text {
+  margin: 0 2rem 0 1rem;
+  flex: 1 1 auto;
+}
+.home-banner .btn {
+  min-height: 4rem;
+}
+
+/* empty-note (shared by Search / Catalog) */
+.empty-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 3rem;
+  color: var(--text-2);
+}
+.empty-note-title {
+  margin-top: 1rem;
+  font-size: 2.5rem;
+  line-height: 3rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.empty-note-text {
+  margin-top: 0.5rem;
+  max-width: 40rem;
+}
+.empty-note-actions {
+  margin-top: 1.5rem;
+}
+
+/* room between a row title and the scaled focused tile */
+.home .row-viewport {
+  margin-top: 0.25rem;
+}

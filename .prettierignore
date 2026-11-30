@@ -1,0 +1,11 @@
+dist
+node_modules
+coverage
+tests/fixtures
+app/public
+*.min.js
+package-lock.json
+docs/*.md
+CHANGELOG.md
+README.md
+.review/

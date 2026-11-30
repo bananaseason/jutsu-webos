@@ -1,0 +1,104 @@
+/* Catalogue (UX §3.4): chips row, 8-column poster grid, filter popup. */
+.catalog {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.catalog-chips {
+  position: absolute;
+  top: 1rem;
+  left: var(--margin-x);
+  display: flex;
+  height: 5rem;
+}
+.catalog-body {
+  position: absolute;
+  top: 6.5rem;
+  left: 4.5rem;
+  width: 112rem;
+  bottom: 3.375rem;
+}
+.catalog-grid {
+  height: 100%;
+}
+.catalog-sk {
+  flex-wrap: wrap;
+  padding: 1.5rem 0 0 1.5rem;
+}
+.catalog-sk .sk-cell {
+  margin-right: 1rem;
+  margin-bottom: 2rem;
+}
+
+.filter-popup {
+  width: 44rem;
+  padding: 2rem 2rem 2.5rem;
+}
+.fp-list {
+  position: relative;
+  margin-top: 1rem;
+}
+.fp-rows {
+  padding: 1rem 1.25rem;
+}
+.fp-row {
+  --focus-scale: 1.02;
+  display: flex;
+  align-items: center;
+  height: 5rem;
+  padding: 0 1.25rem;
+  border-radius: var(--r-md);
+  font-size: 2rem;
+  line-height: 2.75rem;
+  color: var(--text);
+  transition:
+    transform var(--t-base) var(--ease-out),
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.fp-row[data-focus] {
+  background: var(--focus);
+  color: var(--accent-ink);
+}
+.fp-box {
+  flex: 0 0 auto;
+}
+.fp-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fp-actions {
+  margin-top: 1.5rem;
+}
+
+/* filter chips: a filled pill with a caret (they open a list); an active filter is an accent ring, never the
+   underline that marks the selected tab of the top bar */
+.catalog-chips .chip:not([data-focus]) {
+  background: var(--surface-2);
+}
+.catalog-chips .chip-underline {
+  display: none;
+}
+.catalog-chips .chip-label::after {
+  content: "";
+  display: inline-block;
+  margin-left: 0.875rem;
+  border-left: 0.4375rem solid transparent;
+  border-right: 0.4375rem solid transparent;
+  border-top: 0.5625rem solid currentColor;
+  vertical-align: middle;
+}
+.catalog-chips .chip.is-selected:not([data-focus]) {
+  box-shadow: inset 0 0 0 0.1875rem var(--accent);
+}
+[data-fid="c-reset"] .chip-label::after {
+  display: none;
+}
+.filter-anchored {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-top: 6.5rem;
+}

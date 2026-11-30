@@ -1,0 +1,425 @@
+/* Player screen (docs/UX.md §3.6). rem: 1rem = 16px at 1920. Flexbox only; animate transform/opacity only. */
+.player {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: #000;
+}
+.player-host {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.player-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.player-center {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 5;
+}
+.player-loading-text {
+  margin-top: 1.5rem;
+  font-size: 2rem;
+  line-height: 2.75rem;
+  color: var(--text-2);
+}
+.player-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #000;
+  z-index: 10;
+}
+
+/* ---- OSD ---------------------------------------------------------------------------------------------------------- */
+.osd {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease-out);
+  z-index: 20;
+}
+.osd.is-visible {
+  opacity: 1;
+  animation: osd-in 250ms var(--ease-out);
+}
+@keyframes osd-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.osd.is-visible .osd-top,
+.osd.is-visible .osd-bottom {
+  pointer-events: auto;
+}
+.osd-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 13.75rem;
+  padding: var(--margin-y) var(--margin-x) 0;
+  display: flex;
+  align-items: flex-start;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0, rgba(0, 0, 0, 0.6) 60%, rgba(0, 0, 0, 0));
+}
+.osd-titles {
+  flex: 1;
+  min-width: 0;
+  margin-left: 2rem;
+}
+.osd-title {
+  font-size: 3rem;
+  line-height: 3.5rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.osd-sub {
+  font-size: 2rem;
+  line-height: 2.75rem;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.osd-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24rem;
+  padding: 0 var(--margin-x) var(--margin-y);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* the times, the OP/ED labels and the controls sit in the lower 14 rem: at least 0.7 black there */
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.94) 0,
+    rgba(0, 0, 0, 0.84) 35%,
+    rgba(0, 0, 0, 0.7) 58%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+.osd-bar {
+  --focus-scale: 1;
+  display: flex;
+  align-items: center;
+  height: 3rem;
+  margin-bottom: 2.5rem;
+}
+.osd-bar::after {
+  display: none;
+}
+.osd-track::before {
+  content: "";
+  position: absolute;
+  top: -1.5rem;
+  bottom: -1.5rem;
+  left: 0;
+  right: 0;
+}
+.osd-time {
+  min-width: 7.5rem;
+  font-size: 2rem;
+  line-height: 2.75rem;
+  text-align: center;
+}
+.osd-track {
+  position: relative;
+  flex: 1;
+  height: 0.5rem;
+  margin: 0 1.5rem;
+  border-radius: 0.25rem;
+  background: rgba(255, 255, 255, 0.35);
+  transition: transform var(--t-base) var(--ease-out);
+}
+.osd-bar[data-focus] .osd-track {
+  transform: scaleY(1.5);
+}
+.osd-seg {
+  position: absolute;
+  top: -0.125rem;
+  height: 0.75rem;
+  background: rgba(255, 255, 255, 0.6);
+  border-left: 0.25rem solid #fff;
+  border-right: 0.25rem solid #fff;
+}
+.osd-seg-label {
+  position: absolute;
+  left: -0.25rem;
+  top: 1.25rem;
+  font-size: 1.625rem;
+  line-height: 2rem;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.osd-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.25rem;
+  background: var(--accent);
+  transform-origin: left center;
+  will-change: transform;
+}
+.osd-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 0;
+  will-change: transform;
+}
+.osd-knob {
+  position: absolute;
+  top: -0.875rem;
+  left: -0.875rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--t-base) var(--ease-out);
+}
+.osd-bar[data-focus] .osd-knob {
+  transform: scale(1.4);
+  box-shadow: 0 0 0 0.25rem var(--accent);
+}
+.osd-bubble {
+  position: absolute;
+  top: -5.5rem;
+  left: 0;
+  padding: 0.25rem 1rem;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 1.75rem;
+  line-height: 2.5rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.osd-controls {
+  display: flex;
+  align-items: center;
+  height: 6.5rem;
+}
+.osd-btn {
+  margin-right: 1.25rem;
+}
+.osd-spacer {
+  flex: 1;
+}
+.osd-quality-anchor {
+  position: relative;
+}
+.osd-quality-anchor .osd-btn {
+  margin-right: 0;
+}
+.osd-quality {
+  position: absolute;
+  right: 0;
+  bottom: 7.5rem;
+  width: 22.5rem;
+  padding: 0.5rem;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  z-index: 5;
+}
+.osd-qitem {
+  justify-content: flex-start;
+  min-height: 5rem;
+  margin: 0.25rem 0;
+  border-radius: var(--r-md);
+}
+.osd-qcheck {
+  display: inline-flex;
+  width: 2.5rem;
+  margin-right: 1rem;
+}
+
+/* ---- skip toast ------------------------------------------------------------------------------------------------------ */
+.skip-toast {
+  position: absolute;
+  right: var(--margin-x);
+  bottom: 11.5rem;
+  width: 28rem;
+  height: 6rem;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--r-lg);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 2rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 250ms var(--ease-out);
+  z-index: 25;
+}
+.skip-toast.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 250ms;
+}
+.skip-toast.is-raised {
+  transform: translate3d(0, -5rem, 0);
+}
+.skip-toast-label {
+  flex: 1;
+  margin-right: 1rem;
+}
+
+/* ---- next episode card ----------------------------------------------------------------------------------------------- */
+.next-card {
+  position: absolute;
+  right: var(--margin-x);
+  bottom: 4rem;
+  width: 45rem;
+  padding: 1.5rem;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  z-index: 25;
+}
+.next-card-top {
+  display: flex;
+  align-items: center;
+}
+.next-card-thumb {
+  flex: 0 0 auto;
+  width: 15rem;
+  height: 8.4375rem;
+  border-radius: var(--r-md);
+  background-color: var(--surface-3);
+  background-size: cover;
+  background-position: center;
+}
+.next-card-text {
+  flex: 1;
+  min-width: 0;
+  margin-left: 1.5rem;
+  font-size: 2rem;
+  line-height: 2.75rem;
+}
+.next-card-title {
+  font-weight: 600;
+}
+.next-card-count {
+  color: var(--text-2);
+  font-size: 1.75rem;
+  line-height: 2.5rem;
+}
+.next-card-bar {
+  height: 0.375rem;
+  margin: 1.25rem 0 1.5rem;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+.next-card-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition-property: transform;
+  transition-timing-function: linear;
+}
+.next-card-bar-fill.is-draining {
+  transform: scaleX(0);
+}
+.reduce-motion .next-card-bar {
+  display: none;
+}
+.next-card-actions {
+  display: flex;
+}
+.next-card-actions .btn {
+  min-height: 5rem;
+  margin-right: 1.5rem;
+  padding: 0 2rem;
+  font-size: 1.75rem;
+}
+
+/* ---- end screen --------------------------------------------------------------------------------------------------------- */
+.end-screen {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  z-index: 30;
+}
+.end-title {
+  font-size: 3.5rem;
+  line-height: 4rem;
+  font-weight: 700;
+  text-align: center;
+}
+.end-actions {
+  display: flex;
+  margin-top: 3rem;
+}
+.end-actions .btn {
+  margin: 0 1rem;
+}
+
+/* OLED: a still screen that waits for the viewer goes black (video hidden) and its card dims */
+.player-host {
+  transition: opacity 600ms var(--ease-out);
+}
+.player.is-idle .player-host {
+  opacity: 0;
+}
+.end-screen,
+.dialog-backdrop {
+  transition:
+    opacity 600ms var(--ease-out),
+    background-color 600ms var(--ease-out);
+}
+.player.is-idle .end-screen,
+.player.is-idle .dialog {
+  opacity: 0.4;
+}
+.player.is-idle .dialog-backdrop {
+  background: #000;
+}

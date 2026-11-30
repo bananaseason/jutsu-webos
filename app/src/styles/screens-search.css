@@ -1,0 +1,94 @@
+/* Search (UX §3.3): input bar on top, keyboard left, results grid right. */
+.search {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.search-bar {
+  position: absolute;
+  top: 1rem;
+  left: var(--margin-x);
+  display: flex;
+  align-items: center;
+  height: 6rem;
+}
+.search-mic {
+  margin-right: 1.5rem;
+}
+.search-input.field-wrap,
+.search-input .field {
+  width: 55rem;
+}
+.search-count {
+  position: absolute;
+  top: 2.5rem;
+  left: 69rem;
+  color: var(--text-2);
+}
+.search-kbd {
+  position: absolute;
+  top: 7.875rem;
+  left: var(--margin-x);
+  width: 60rem;
+}
+.search-status {
+  min-height: 5rem;
+  margin-top: 1rem;
+  padding: 0 1rem;
+  color: var(--text-2);
+}
+.search-status-native {
+  position: absolute;
+  top: 8rem;
+  left: var(--margin-x);
+}
+.search-results {
+  position: absolute;
+  top: 5.625rem;
+  left: 67.5rem;
+  width: 44rem;
+  bottom: 3.375rem;
+}
+.search-native .search-results {
+  left: 4.5rem;
+  width: 115rem;
+  top: 7.5rem;
+}
+.search-hint {
+  margin: 1.75rem 0 0 1.5rem;
+  max-width: 38rem;
+  color: var(--text-2);
+}
+.search-grid {
+  height: 100%;
+}
+.search-grid .grid-track,
+.catalog-grid .grid-track {
+  box-sizing: content-box;
+  padding: 2.25rem 0.5rem 1rem 1.5rem;
+}
+
+.search-grid.is-dimmed {
+  opacity: 0.5;
+}
+.search-sk {
+  flex-wrap: wrap;
+  width: 44rem;
+  padding: 1.5rem 0 0 1.5rem;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.search-sk .sk-cell {
+  margin-right: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.search-results .empty-note {
+  padding-top: 1.5rem;
+}
+.grid-footer {
+  flex: 0 0 100%;
+  padding: 1rem 0 2rem;
+  color: var(--text-2);
+  text-align: center;
+}

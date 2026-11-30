@@ -1,0 +1,377 @@
+/* App shell and the screens owned by WP-U. */
+.app {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+.screen {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  animation: screen-in var(--t-slow) var(--ease-out);
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.screen-body {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.screen-body.with-topbar {
+  top: 8.375rem; /* 54 + 80 */
+  bottom: 6.5rem; /* the hint bar band (104 px): content never scrolls under the colour-key legend */
+}
+
+.topbar {
+  position: absolute;
+  top: var(--margin-y);
+  left: var(--margin-x);
+  right: var(--margin-x);
+  height: 5rem;
+  display: flex;
+  align-items: center;
+  z-index: 5;
+}
+.topbar-tabs {
+  display: flex;
+}
+.topbar-account {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 1.75rem;
+}
+/* Pointer «‹ Назад»: a 80 px round button in the free left margin of the top-left corner (the margin is 96 px, so it
+ * overlaps no content), above everything, with its own backing. Position/size use body.pointer-mode for specificity:
+ * the Anime screen reuses the class. */
+.pointer-back {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+.pointer-back span {
+  display: none;
+}
+.pointer-back[data-focus] {
+  background: var(--focus);
+  color: var(--accent-ink);
+}
+body.pointer-mode .pointer-back {
+  display: flex;
+  position: fixed;
+  top: var(--margin-y);
+  left: 0.75rem;
+  width: 5rem;
+  height: 5rem;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(33, 33, 43, 0.92);
+  box-shadow: 0 0 0 0.25rem rgba(0, 0, 0, 0.85);
+  z-index: 30;
+}
+body.pointer-mode .pointer-back[data-focus] {
+  background: var(--focus);
+}
+
+/* Colour-key legend: sits inside the safe area (bottom = margin-y) on a black band, so nothing shows through. */
+.hintbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6.5rem;
+  padding: 0 var(--margin-x) var(--margin-y);
+  align-items: flex-end;
+  background: #000;
+  display: flex;
+  color: var(--text-3);
+  font-size: 1.75rem;
+  line-height: 2.5rem;
+  opacity: 0;
+  animation: hint 6.4s ease-out;
+  pointer-events: none;
+  z-index: 4;
+}
+.hint {
+  margin-right: 2.5rem;
+}
+.hint::before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.75rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.hint-red::before {
+  background: #ff5c5c;
+}
+.hint-green::before {
+  background: #4ade80;
+}
+.hint-yellow::before {
+  background: #ffc53d;
+}
+.hint-blue::before {
+  background: #5c9cff;
+}
+@keyframes hint {
+  0% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---- sign-in ----------------------------------------------------------------------------------------------------- */
+.login {
+  position: absolute;
+  top: var(--margin-y);
+  bottom: var(--margin-y);
+  left: var(--margin-x);
+  right: var(--margin-x);
+}
+.login-mark {
+  display: block;
+  width: 6rem;
+  height: 6rem;
+  opacity: 0.6;
+}
+.login-col {
+  position: absolute;
+  top: 6rem;
+  left: 0;
+  width: 44rem;
+}
+.login-sub {
+  margin: 0.5rem 0 1rem;
+  color: var(--text-2);
+  height: 5rem;
+  overflow: hidden;
+}
+.login-label {
+  color: var(--text-2);
+  height: 2.5rem;
+  margin: 0.5rem 0 1rem;
+}
+.login-col .btn-block {
+  margin-top: 0.25rem;
+}
+.login-error {
+  min-height: 2.75rem;
+  margin: 1.5rem 0 0.25rem; /* clear of the focus ring of «Войти» (ring + scale reach ~12 px) */
+  color: var(--err);
+}
+.login-error-text {
+  display: flex;
+  align-items: center;
+}
+.login-error-text svg {
+  flex: 0 0 auto;
+  margin-right: 0.75rem;
+}
+.login-kbd {
+  position: absolute;
+  top: 6rem;
+  right: 0;
+  width: 60rem;
+}
+.login-phone {
+  padding: 2rem 2.5rem 1rem;
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+}
+.login-phone-title {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 3rem;
+  margin-bottom: 1.5rem;
+}
+.login-phone-body {
+  display: flex;
+  align-items: center;
+}
+.qr-card {
+  flex: 0 0 auto;
+  width: 22.5rem;
+  height: 22.5rem;
+  border-radius: var(--r-md);
+  background: #fff;
+  overflow: hidden;
+}
+.qr-card {
+  transition: opacity var(--t-slow);
+}
+.qr-card.is-dim {
+  opacity: 0.4;
+}
+.qr {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.qr-busy {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #0a0a0a;
+}
+.qr-busy .spinner {
+  color: #0a0a0a;
+}
+.qr-busy-text {
+  margin-top: 1rem;
+  font-size: 1.75rem;
+}
+.login-steps {
+  flex: 1 1 auto;
+  margin-left: 3rem;
+  padding-left: 1.75rem;
+  font-size: 1.75rem;
+  line-height: 2.5rem;
+  color: var(--text);
+}
+.login-steps li {
+  margin-bottom: 1.25rem;
+}
+.login-steps li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+.login-phone-url {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  color: var(--text-2);
+  word-break: break-all;
+}
+.login-native .login-col {
+  left: 24rem;
+}
+.login-native .login-mark {
+  display: none;
+}
+
+/* ---- settings ---------------------------------------------------------------------------------------------------- */
+.settings {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.settings .title {
+  position: absolute;
+  top: 1rem;
+  left: var(--margin-x);
+}
+.settings-page {
+  top: 5.5rem;
+}
+.settings-list {
+  width: 75rem;
+  margin: 0 auto;
+  padding: 1rem 0 5rem;
+}
+.setting-row {
+  --r: var(--r-md);
+  --focus-scale: 1.02;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 6.5rem;
+  padding: 0 2rem;
+  border-bottom: 0.125rem solid var(--line);
+  font-size: 2rem;
+  line-height: 2.75rem;
+  transition:
+    transform var(--t-base) var(--ease-out),
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.setting-row[data-focus] {
+  background: var(--focus);
+  color: var(--accent-ink);
+  border-bottom-color: transparent;
+}
+.setting-value {
+  display: flex;
+  align-items: center;
+  color: var(--text-2);
+}
+.setting-row[data-focus] .setting-value {
+  color: var(--accent-ink);
+}
+.setting-arrow {
+  display: inline-block;
+  width: 2rem;
+  text-align: center;
+  opacity: 0;
+}
+.setting-row[data-focus] .setting-arrow {
+  opacity: 1;
+}
+.setting-text {
+  display: inline-block;
+  min-width: 10rem;
+  text-align: center;
+}
+.setting-account {
+  display: flex;
+  align-items: center;
+}
+.setting-account-name {
+  margin-right: 2rem;
+}
+.pill {
+  padding: 0.25rem 1.75rem;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  color: var(--text);
+}
+.setting-row[data-focus] .pill {
+  background: var(--accent-ink);
+  color: var(--text);
+}
+
+/* ---- placeholder gallery ----------------------------------------------------------------------------------------- */
+.placeholder {
+  padding: 1rem 0;
+}
+.placeholder .title {
+  margin-left: var(--margin-x);
+}
+.placeholder-actions {
+  display: flex;
+  margin: 1.5rem 0 1.5rem var(--margin-x);
+}
+.placeholder-actions .btn {
+  margin-right: 2rem;
+}
+.placeholder-skeleton {
+  margin-top: 1rem;
+}

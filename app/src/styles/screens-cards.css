@@ -1,0 +1,15 @@
+/* Poster tiles of the WP-B screens (Home, Search, Catalog); empty-note and grid footer. */
+/* poster tiles of the WP-B screens: the label sits inside the tile box, so the focus ring wraps it */
+.home .card-title,
+.search-grid .card-title,
+.catalog-grid .card-title {
+  height: auto;
+  max-height: 5rem;
+}
+.home .card-label,
+.search-grid .card-label,
+.catalog-grid .card-label {
+  position: static;
+  height: 2.5rem;
+  text-overflow: ellipsis;
+}

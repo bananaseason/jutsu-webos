@@ -1,0 +1,429 @@
+// One async function per method of shared/api.ts. Every handler: params in, Reply | ErrorReply out, session attached.
+import type { MethodName, Params, Result } from "../../shared/api";
+import type {
+  AnimeDetails,
+  CallBase,
+  CatalogFilters,
+  ErrorCode,
+  ErrorReply,
+  Reply,
+  Session,
+} from "../../shared/types";
+import { JutsuClient, ServiceError, SITE_CONST, SupersededError } from "./jutsu";
+import { caMode } from "./net/http";
+import { StreamProxy, isAllowedUpstream } from "./net/proxy";
+import { PairServer, sharedPair } from "./pair";
+import * as site from "./site";
+
+declare const __APP_VERSION__: string | undefined;
+
+const ANIME_TTL_MS = 5 * 60 * 1000;
+const FILTERS_TTL_MS = 60 * 60 * 1000;
+const PAGE_HASH_TTL_MS = 30 * 60 * 1000;
+
+const ERROR_CODES: ErrorCode[] = [
+  "login_required",
+  "auth_failed",
+  "gated",
+  "not_found",
+  "cloudflare",
+  "network",
+  "parse",
+  "bad_request",
+  "internal",
+];
+
+export type Handler<M extends MethodName> = (params: Params<M>) => Promise<Reply<Result<M>> | ErrorReply>;
+// keepAlive is a Luna subscription handled in index.ts, not a request/reply handler
+export type HandlerTable = { [M in Exclude<MethodName, "keepAlive">]: Handler<M> };
+
+export interface HandlerDeps {
+  makeClient?: (session: Session | undefined, ua: string | undefined) => JutsuClient;
+  proxy?: StreamProxy;
+  pair?: PairServer;
+  now?: () => number;
+  log?: (line: string) => void;
+}
+
+export function maskLogin(login: string): string {
+  const l = (login || "").trim();
+  return l ? l.slice(0, 2) + "***" : "";
+}
+
+export function toErrorReply(e: unknown, session?: Session): ErrorReply {
+  const err = e as { code?: string; message?: string } | null;
+  const code =
+    err && typeof err.code === "string" && ERROR_CODES.indexOf(err.code as ErrorCode) >= 0
+      ? (err.code as ErrorCode)
+      : "internal";
+  const message = err && err.message ? String(err.message) : String(e);
+  const r: ErrorReply = { ok: false, code, message };
+  if (session) r.session = session;
+  return r;
+}
+
+function bad(message: string): ServiceError {
+  return new ServiceError("bad_request", message);
+}
+
+/** relative episode / page path without a leading slash; rejects anything that is not a jut.su page path */
+function cleanPath(path: unknown): string {
+  if (typeof path !== "string") throw bad("path is required");
+  const p = path.replace(/^\/+/, "");
+  if (!p || !/^[A-Za-z0-9_\-./%]+$/.test(p) || p.indexOf("..") >= 0) throw bad("bad path: " + path);
+  return p;
+}
+
+function requireString(v: unknown, name: string): string {
+  if (typeof v !== "string" || !v) throw bad(name + " is required");
+  return v;
+}
+
+interface Cached<T> {
+  at: number;
+  value: T;
+}
+
+export function createHandlers(deps: HandlerDeps = {}): HandlerTable {
+  const now = deps.now || Date.now;
+  const log = deps.log || ((line: string) => console.log(line));
+  const proxy = deps.proxy || new StreamProxy();
+  const pair = deps.pair || sharedPair();
+  const makeClient = deps.makeClient || ((s, ua) => new JutsuClient(s, ua));
+
+  const animeCache: { [key: string]: Cached<AnimeDetails> } = {};
+  const filtersCache: { [key: string]: Cached<CatalogFilters> } = {};
+  const pageHashes: { [key: string]: Cached<string> } = {};
+
+  // per-episode ordering of progress writes: the newest request for a pview_id wins, older saves still waiting for a
+  // retry are dropped, and once the end mark succeeded no later save may re-open the episode
+  let seqCounter = 0;
+  const latestSeq: { [key: string]: number } = {};
+  const endedKeys: { [key: string]: number } = {};
+  const MAX_TRACKED = 500;
+  function prune(map: { [key: string]: number }): void {
+    const keys = Object.keys(map);
+    if (keys.length <= MAX_TRACKED) return;
+    keys.sort((a, b) => map[a] - map[b]);
+    for (let i = 0; i < keys.length - MAX_TRACKED / 2; i++) delete map[keys[i]];
+  }
+  function nextSeq(key: string): number {
+    const n = ++seqCounter;
+    latestSeq[key] = n;
+    prune(latestSeq);
+    return n;
+  }
+
+  const userKey = (c: JutsuClient): string => c.cookie("dle_user_id") || "anon";
+
+  function fresh<T>(cache: { [k: string]: Cached<T> }, key: string, ttl: number): T | undefined {
+    const e = cache[key];
+    if (!e) return undefined;
+    if (now() - e.at > ttl) {
+      delete cache[key];
+      return undefined;
+    }
+    return e.value;
+  }
+
+  async function run<P extends CallBase, T>(
+    method: string,
+    params: P,
+    fn: (client: JutsuClient) => Promise<T>,
+  ): Promise<Reply<T> | ErrorReply> {
+    const client = makeClient(params && params.session, params && params.ua);
+    try {
+      const data = await fn(client);
+      return { ok: true, data, session: client.session() };
+    } catch (e) {
+      const r = toErrorReply(e, client.session());
+      if (r.code === "internal") log("service: " + method + " crashed: " + ((e as Error).stack || r.message));
+      else log("service: " + method + " -> " + r.code + ": " + r.message);
+      return r;
+    }
+  }
+
+  /** the player's the_login_hash of an episode page, cached 30 min per account and page */
+  async function pageHash(
+    client: JutsuClient,
+    path: string,
+    force: boolean,
+  ): Promise<{ hash: string; cached: boolean }> {
+    const key = userKey(client) + "|" + path;
+    if (!force) {
+      const h = fresh(pageHashes, key, PAGE_HASH_TTL_MS);
+      if (h) return { hash: h, cached: true };
+    }
+    client.playerHash = null;
+    const html = await client.get("/" + path);
+    if (client.playerHash) {
+      pageHashes[key] = { at: now(), value: client.playerHash };
+      return { hash: client.playerHash, cached: false };
+    }
+    // the progress endpoints refuse dle_login_hash: no player hash means no saving, whatever the reason
+    if (client.loginHash === "") throw new ServiceError("login_required", "the jut.su session is anonymous");
+    if (html.indexOf(site.re.GATED_MARK) >= 0)
+      throw new ServiceError("gated", "the episode needs Jutsu+ (no player hash on the page)");
+    throw new ServiceError("parse", "the episode page has no the_login_hash");
+  }
+
+  function dropAnime(client: JutsuClient, path: string): void {
+    const slug = path.split("/")[0];
+    delete animeCache[userKey(client) + "|" + slug];
+  }
+
+  /** GET an ajax progress endpoint with the page hash; one retry with a fresh hash when a cached one is refused */
+  async function sendProgress(
+    client: JutsuClient,
+    path: string,
+    build: (hash: string) => { path: string; params: { [k: string]: string } },
+    superseded?: () => boolean,
+  ): Promise<string> {
+    const opts = { superseded };
+    if (superseded && superseded()) throw new SupersededError();
+    let h = await pageHash(client, path, false);
+    let req = build(h.hash);
+    let reply = (await client.get(req.path, req.params, opts)).trim();
+    if (reply !== "ok" && h.cached) {
+      h = await pageHash(client, path, true);
+      req = build(h.hash);
+      reply = (await client.get(req.path, req.params, opts)).trim();
+    }
+    if (reply !== "ok")
+      log("service: progress reply " + JSON.stringify(reply.slice(0, 80)) + " for " + req.path);
+    return reply;
+  }
+
+  const table: HandlerTable = {
+    about: (p) =>
+      run("about", p, async () => ({
+        version: typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "dev",
+        node: process.version + " (ca: " + caMode() + ")",
+      })),
+
+    login: (p) => {
+      // a fresh login starts from an empty jar: stale cookies must not mix with the new account
+      const client = makeClient(undefined, p && p.ua);
+      const login = p && typeof p.login === "string" ? p.login.trim() : "";
+      const run1 = async (): Promise<{ login: string }> => {
+        if (!login || typeof p.password !== "string" || !p.password)
+          throw bad("login and password are required");
+        const masked = maskLogin(login);
+        client.forgetLoginHashes();
+        await client.post("/", site.loginForm(login, p.password), { ajax: false });
+        client.forgetLoginHashes();
+        await client.get("/");
+        if (!client.loginHash || !client.hasLoginCookies()) {
+          log(
+            "service: login " +
+              masked +
+              " failed (hash " +
+              (client.loginHash ? "set" : "empty") +
+              ", cookies " +
+              (client.hasLoginCookies() ? "set" : "missing") +
+              ")",
+          );
+          throw new ServiceError("auth_failed", "wrong login or password");
+        }
+        client.setLogin(login);
+        log("service: login " + masked + " ok");
+        return { login };
+      };
+      return run1().then(
+        (data): Reply<{ login: string }> => ({ ok: true, data, session: client.session() }),
+        (e) => {
+          const r = toErrorReply(e); // a failed login never carries a session (the app must not persist it)
+          if (r.code === "internal") log("service: login crashed: " + r.message);
+          return r;
+        },
+      );
+    },
+
+    logout: (p) => run("logout", p, async () => ({})),
+
+    home: (p) =>
+      run("home", p, async (c) => {
+        const html = await c.get("/");
+        return site.parseHome(html);
+      }),
+
+    search: (p) =>
+      run("search", p, async (c) => {
+        const query = typeof p.query === "string" ? p.query.trim() : "";
+        if (!query) throw bad("query is required");
+        const page = p.page && p.page > 0 ? Math.floor(p.page) : 1;
+        const body = await c.post(SITE_CONST.SEARCH_PATH, site.searchForm(query, page));
+        return site.parseCatalog(body, page);
+      }),
+
+    filters: (p) =>
+      run("filters", p, async (c) => {
+        const key = userKey(c);
+        const hit = fresh(filtersCache, key, FILTERS_TTL_MS);
+        if (hit) return hit;
+        const value = site.parseFilters(await c.get(SITE_CONST.SEARCH_PATH));
+        filtersCache[key] = { at: now(), value };
+        return value;
+      }),
+
+    catalog: (p) =>
+      run("catalog", p, async (c) => {
+        let path: string;
+        try {
+          path = site.browsePath(p.genres || [], p.years || [], p.order || "");
+        } catch (e) {
+          throw bad("bad catalogue filter: " + (e as Error).message);
+        }
+        const page = p.page && p.page > 0 ? Math.floor(p.page) : 1;
+        const body = await c.post(path, site.searchForm("", page));
+        return site.parseCatalog(body, page);
+      }),
+
+    anime: (p) =>
+      run("anime", p, async (c) => {
+        const slug = requireString(p.slug, "slug");
+        if (!/^[A-Za-z0-9_-]+$/.test(slug)) throw bad("bad slug: " + slug);
+        const key = userKey(c) + "|" + slug;
+        const hit = fresh(animeCache, key, ANIME_TTL_MS);
+        if (hit) return hit;
+        const html = await c.get("/" + slug + "/");
+        const sections = site.hubSections(html);
+        let value: AnimeDetails;
+        if (sections.length) {
+          const pages: { [k: string]: string } = {};
+          for (const s of sections) pages[s] = await c.get("/" + s.replace(/^\/+|\/+$/g, "") + "/");
+          value = site.parseAnime(html, slug, pages);
+        } else value = site.parseAnime(html, slug);
+        animeCache[key] = { at: now(), value };
+        return value;
+      }),
+
+    episode: (p) =>
+      run("episode", p, async (c) => {
+        requireString(p.ua, "ua"); // video URLs are signed for the UA of this very fetch (the client sends it)
+        const path = cleanPath(p.path);
+        const html = await c.get("/" + path);
+        if (c.playerHash) pageHashes[userKey(c) + "|" + path] = { at: now(), value: c.playerHash };
+        const details = site.parseEpisode(html, path);
+        return { ...details, ua: c.ua };
+      }),
+
+    progress: (p) =>
+      run("progress", p, async (c) => {
+        const path = cleanPath(p.path);
+        const pviewId = requireString(p.pviewId, "pviewId");
+        const category = requireString(p.category, "category");
+        if (typeof p.positionS !== "number" || !isFinite(p.positionS)) throw bad("positionS is required");
+        const positionS = Math.floor(p.positionS);
+        if (!site.saveRequest("probe", pviewId, category, positionS, !!p.endMarked))
+          return { sent: false, reply: "" };
+        const key = userKey(c) + "|" + pviewId;
+        const seq = nextSeq(key);
+        const superseded = (): boolean => latestSeq[key] > seq;
+        let viewedEndpoint = false;
+        try {
+          const reply = await sendProgress(
+            c,
+            path,
+            (hash) => {
+              // an end mark that went through in this process outranks what the app thinks
+              const req = site.saveRequest(
+                hash,
+                pviewId,
+                category,
+                positionS,
+                !!p.endMarked || endedKeys[key] !== undefined,
+              );
+              if (!req) throw new ServiceError("internal", "saveRequest changed its mind");
+              viewedEndpoint = req.path === SITE_CONST.AJAX_PREVIOUSLY_VIEWED;
+              return req;
+            },
+            superseded,
+          );
+          if (viewedEndpoint) dropAnime(c, path);
+          return { sent: true, reply };
+        } catch (e) {
+          if (e instanceof SupersededError) return { sent: false, reply: "superseded" };
+          throw e;
+        }
+      }),
+
+    markEnded: (p) =>
+      run("markEnded", p, async (c) => {
+        const path = cleanPath(p.path);
+        const pviewId = requireString(p.pviewId, "pviewId");
+        const category = requireString(p.category, "category");
+        const key = userKey(c) + "|" + pviewId;
+        nextSeq(key); // every older save of this episode still being retried is dropped from now on
+        const reply = await sendProgress(c, path, (hash) => ({
+          path: SITE_CONST.AJAX_PREVIOUSLY_VIEWED,
+          params: site.viewedEndParams(hash, pviewId, category, p.durationS),
+        }));
+        if (reply === "ok") {
+          endedKeys[key] = ++seqCounter;
+          prune(endedKeys);
+        }
+        dropAnime(c, path);
+        return { reply };
+      }),
+
+    proxyUrl: (p) =>
+      run("proxyUrl", p, async () => {
+        const url = requireString(p.url, "url");
+        const ua = requireString(p.ua, "ua");
+        if (!/^https?:\/\/[^\s]+$/i.test(url) || !isAllowedUpstream(url)) throw bad("bad url");
+        return { url: await proxy.urlFor(url, ua) };
+      }),
+
+    // phone pairing: no jut.su client involved, and nothing here is ever logged (credentials, codes)
+    pairStart: (p) =>
+      pair.start(!!(p && p.renew)).then(
+        (data): Reply<typeof data> => ({ ok: true, data }),
+        (e) => {
+          log("service: pairStart failed: " + ((e && e.message) || e));
+          return toErrorReply(new ServiceError("network", "pairing unavailable: " + ((e && e.message) || e)));
+        },
+      ),
+
+    pairPoll: async (p) => ({ ok: true, data: pair.poll(requireString(p && p.code, "code")) }),
+
+    pairResult: async (p) => {
+      pair.result(
+        requireString(p && p.code, "code"),
+        !!p.ok,
+        typeof p.message === "string" ? p.message : undefined,
+      );
+      return { ok: true, data: {} };
+    },
+
+    pairStop: async () => {
+      pair.stop();
+      return { ok: true, data: {} };
+    },
+  };
+  return table;
+}
+
+/** the process-wide table (index.ts and the dev server) */
+let shared: HandlerTable | null = null;
+export const sharedProxy = new StreamProxy();
+export function getHandlers(): HandlerTable {
+  if (!shared) shared = createHandlers({ proxy: sharedProxy });
+  return shared;
+}
+
+export function isMethod(name: string): name is keyof HandlerTable {
+  return Object.prototype.hasOwnProperty.call(getHandlers(), name);
+}
+
+/** method name + JSON params → reply (never throws) */
+export async function dispatch(method: string, params: unknown): Promise<Reply<unknown> | ErrorReply> {
+  if (!isMethod(method)) return { ok: false, code: "bad_request", message: "unknown method " + method };
+  const p = params && typeof params === "object" ? params : {};
+  const h = getHandlers()[method] as (p: unknown) => Promise<Reply<unknown> | ErrorReply>;
+  try {
+    return await h(p);
+  } catch (e) {
+    return toErrorReply(e);
+  }
+}

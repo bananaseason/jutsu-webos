@@ -1,0 +1,188 @@
+/* Anime page (UX §3.5). */
+.anime {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.anime-content {
+  position: relative;
+  padding: 6.875rem var(--margin-x) 6rem;
+}
+.anime-backdrop,
+.anime-backdrop-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 68.75rem;
+  height: 34rem;
+}
+.anime-backdrop {
+  background-size: cover;
+  background-position: center 25%;
+  opacity: 0.35;
+}
+.anime-backdrop-scrim {
+  background: linear-gradient(to top, #000 0, rgba(0, 0, 0, 0) 45%), var(--scrim-left);
+}
+.anime-header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-height: 26.25rem;
+}
+.anime-poster {
+  flex: 0 0 auto;
+  width: 17.5rem;
+  height: 26.25rem;
+  margin-right: 3rem;
+  border-radius: var(--r-md);
+  background-color: var(--surface-2);
+  background-size: cover;
+  background-position: center;
+}
+.anime-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 76rem;
+}
+.anime-title {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.anime-original {
+  margin-top: 0.25rem;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anime-facts {
+  margin-top: 0.75rem;
+  color: var(--text-2);
+}
+.anime-genres {
+  color: var(--text-2);
+}
+.anime-desc {
+  margin-top: 0.75rem;
+  max-height: 7.5rem; /* 3 lines of 40 px */
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--text);
+}
+.anime-actions {
+  display: flex;
+  margin-top: 2rem;
+}
+.anime-actions .btn {
+  margin-right: 2rem;
+}
+.anime-desc-full {
+  max-height: 34rem;
+  overflow: hidden;
+}
+
+.season-tabs {
+  position: relative;
+  margin-top: 2.5rem;
+  margin-left: -1rem;
+  margin-right: calc(-1 * var(--margin-x));
+  padding: 0.75rem 0 0.75rem 1rem;
+  overflow: hidden;
+}
+.season-track {
+  display: flex;
+  flex-wrap: nowrap;
+  will-change: transform;
+  transition: transform var(--t-slow) var(--ease-std);
+}
+.season-end {
+  flex: 0 0 6rem;
+}
+.season-track .chip {
+  flex: 0 0 auto;
+  max-width: 42rem;
+}
+.season-track .chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ep-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  margin-left: -0.5rem;
+  padding: 1rem 0.5rem 0;
+}
+.ep-cell {
+  position: relative;
+  flex: 0 0 auto;
+  width: 21.5rem;
+  height: 18rem;
+}
+.ep-spacer {
+  flex: 0 0 100%;
+}
+
+/* loading */
+.anime-loading {
+  display: flex;
+  padding: 6.875rem var(--margin-x) 0;
+}
+.anime-poster-sk {
+  background: var(--surface-1);
+}
+.anime-sk-info {
+  flex: 1 1 auto;
+}
+.anime-sk-title {
+  width: 40rem;
+  height: 4rem;
+}
+.anime-sk-line {
+  width: 24rem;
+  height: 2.5rem;
+}
+.anime-sk-eps {
+  margin-top: 4rem;
+}
+
+/* the next-to-watch episode: the accent underline hugs its label */
+.ep-cell .card-title.is-current {
+  height: auto;
+  max-height: 5rem;
+  padding-bottom: 0.25rem;
+}
+
+/* season tabs: a fade on the side that has more tabs behind it */
+.season-tabs::before,
+.season-tabs::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-base) var(--ease-out);
+  z-index: 2;
+}
+.season-tabs::before {
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0));
+}
+.season-tabs::after {
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0));
+}
+.season-tabs.has-more-left::before,
+.season-tabs.has-more-right::after {
+  opacity: 1;
+}
