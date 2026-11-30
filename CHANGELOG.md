@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.2] - 2026-11-30
+
+### Changed
+
+- The project moved to the GitHub account `kleinpimmel`; the app id is now `com.github.kleinpimmel.jutsu` (service
+  `com.github.kleinpimmel.jutsu.service`). webOS treats it as a new app: install 0.3.2, sign in once more, then remove
+  the earlier «Jutsu» tile. Earlier releases were withdrawn; 0.3.2 carries everything listed below.
+
 ## [0.3.1] - 2026-11-30
 
 ### Added
@@ -70,8 +78,4 @@ First public release.
 - Background service for webOS 4.x (Node 0.12) with a bundled CA store.
 - Releases ship the `.ipk`, a webosbrew-style manifest and a Homebrew Channel repository index (`apps.json`).
 
-[0.3.1]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.1
-[0.3.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.0
-[0.2.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.2.0
-[0.1.1]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.1.1
-[0.1.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.1.0
+[0.3.2]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.2
