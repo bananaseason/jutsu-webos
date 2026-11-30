@@ -82,6 +82,22 @@ export interface Methods {
   pairStop: { params: CallBase; result: Record<string, never> };
   /** subscribe:true holds the service (and its proxy) alive while the player runs; replies {subscribed, beat} */
   keepAlive: { params: CallBase & { subscribe: true }; result: { subscribed: boolean; beat?: number } };
+  /** the player's state for the home network (GET http://<TV>:47801/status, docs/INTEGRATION.md) */
+  nowPlaying: { params: CallBase & NowPlayingReport; result: { port: number | null } };
+}
+
+export interface NowPlayingReport {
+  state: "playing" | "paused" | "buffering" | "stopped";
+  path: string;
+  slug: string;
+  animeTitle: string;
+  /** episode title («Ночёвка») */
+  title?: string;
+  season?: number;
+  episode?: number;
+  positionS: number;
+  durationS: number;
+  quality?: number;
 }
 
 export type MethodName = keyof Methods;

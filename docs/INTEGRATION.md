@@ -13,6 +13,20 @@ The same object may be nested under a `jutsu` key. Anything else just brings the
 while the TV has no signed-in account opens the sign-in screen and starts the episode right after the sign-in. A new
 `play` while an episode is playing ends that one the normal way (final progress save) and starts the new one.
 
+## What is playing: `GET http://<TV>:47801/status`
+
+While the app plays, its background service answers on the home network (read-only, no credentials):
+
+```json
+{"app": "jutsu-webos", "version": "0.3.0", "state": "playing",
+ "path": "horimiya/season-2/episode-8.html", "slug": "horimiya", "animeTitle": "Хоримия", "title": "Ночёвка",
+ "season": 2, "episode": 8, "positionS": 612, "durationS": 1420, "quality": 1080, "updatedAt": 1796012345678}
+```
+
+`state` is `playing`, `paused`, `buffering` or `idle` (nothing plays, the app left the player, or no report for 45 s:
+the app was closed or the TV went off). The app reports every change at once and the position every 10 s; the
+endpoint extrapolates the position in between. No answer at all = the app's service is not running (app closed).
+
 ## Home Assistant
 
 The [Jutsu TV](https://github.com/kleinpimmel/jutsu-ha) integration (HACS) uses this out of the box since its 0.2.0:

@@ -17,6 +17,7 @@ import { MAX_ITEMS, resolveArtwork } from "./artwork/resolver";
 import type { ResolveDeps } from "./artwork/resolver";
 import { StreamProxy, isAllowedImage, isAllowedUpstream } from "./net/proxy";
 import { PairServer, sharedPair } from "./pair";
+import { getStatus, NowPlayingStatus } from "./status";
 import * as site from "./site";
 
 declare const __APP_VERSION__: string | undefined;
@@ -47,6 +48,8 @@ export interface HandlerDeps {
   makeClient?: (session: Session | undefined, ua: string | undefined) => JutsuClient;
   proxy?: StreamProxy;
   pair?: PairServer;
+  /** the LAN status endpoint (tests: a fake on another port) */
+  status?: NowPlayingStatus;
   now?: () => number;
   /** artwork providers (tests; default: the real AniList / Kitsu clients, one rate limiter per process) */
   anilist?: ResolveDeps["anilist"];
@@ -113,6 +116,7 @@ export function createHandlers(deps: HandlerDeps = {}): HandlerTable {
   const log = deps.log || ((line: string) => console.log(line));
   const proxy = deps.proxy || new StreamProxy();
   const pair = deps.pair || sharedPair();
+  const statusFor = (): NowPlayingStatus => deps.status || getStatus();
   const anilist = deps.anilist || new AniListClient({});
   const kitsu = deps.kitsu || new KitsuClient({});
   const makeClient = deps.makeClient || ((s, ua) => new JutsuClient(s, ua));
@@ -433,6 +437,25 @@ export function createHandlers(deps: HandlerDeps = {}): HandlerTable {
             " ms",
         );
         return { art };
+      }),
+
+    nowPlaying: (p) =>
+      run("nowPlaying", p, async () => {
+        const st = statusFor();
+        st.report({
+          state:
+            p.state === "playing" || p.state === "paused" || p.state === "buffering" ? p.state : "stopped",
+          path: String(p.path || ""),
+          slug: String(p.slug || ""),
+          animeTitle: String(p.animeTitle || ""),
+          title: typeof p.title === "string" ? p.title : undefined,
+          season: typeof p.season === "number" ? p.season : undefined,
+          episode: typeof p.episode === "number" ? p.episode : undefined,
+          positionS: Number(p.positionS) || 0,
+          durationS: Number(p.durationS) || 0,
+          quality: typeof p.quality === "number" ? p.quality : undefined,
+        });
+        return { port: st.listeningPort() };
       }),
 
     proxyUrl: (p) =>

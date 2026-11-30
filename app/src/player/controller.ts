@@ -34,6 +34,9 @@ export interface VideoLike {
   removeEventListener(type: string, fn: () => void): void;
 }
 
+/** how often a playing video re-reports its position (the endpoint extrapolates in between) */
+export const REPORT_EVERY_MS = 10000;
+
 export interface ControllerDeps {
   call: typeof bridgeCall;
   subscribe: (
@@ -245,6 +248,46 @@ export class PlayerController {
     if (!changed) return;
     this.state = next;
     for (const l of this.listeners.slice()) l(next);
+    this.reportPlayback(false);
+  }
+
+  // ---- what plays, for the home network (Home Assistant: GET http://<TV>:47801/status) -------------------------------
+  private lastReportAt = 0;
+  private lastReportKey = "";
+
+  /** on every play/pause/episode/quality change at once, else every 10 s; never blocks or fails playback */
+  private reportPlayback(stopped: boolean): void {
+    const d = this.state.details;
+    if (!d || this.state.phase !== "ready") return;
+    const st = stopped
+      ? "stopped"
+      : this.state.paused
+        ? "paused"
+        : this.state.buffering
+          ? "buffering"
+          : "playing";
+    const key = st + "|" + d.path + "|" + String(this.state.quality);
+    const now = this.deps.now();
+    if (!stopped && key === this.lastReportKey && now - this.lastReportAt < REPORT_EVERY_MS) return;
+    this.lastReportKey = key;
+    this.lastReportAt = now;
+    this.deps
+      .call("nowPlaying", {
+        state: st,
+        path: d.path,
+        slug: d.slug,
+        animeTitle: d.animeTitle || "",
+        title: d.title,
+        season: d.season,
+        episode: d.number,
+        positionS: Math.round(this.state.positionS),
+        durationS: Math.round(this.state.durationS || d.durationS || 0),
+        quality: this.state.quality === null ? undefined : this.state.quality,
+      })
+      .then(
+        () => undefined,
+        () => undefined,
+      );
   }
 
   // ---- start / episode load --------------------------------------------------------------------------------------
@@ -983,6 +1026,7 @@ export class PlayerController {
   /** Back / Stop / next episode / screen change: the final save, release the video and the proxy. Idempotent. */
   leave(): void {
     if (this.left) return;
+    this.reportPlayback(true);
     const pos = this.positionNow();
     // on leave the failed end mark goes out again (before the final save), the failed save only if there is no newer one
     this.requeueFailedEnd();

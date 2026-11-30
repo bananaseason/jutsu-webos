@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- What is playing, for the home network: `GET http://<TV>:47801/status` (anime, season/episode, position, duration,
+  playing/paused), so Home Assistant and voice assistants can answer «что играет и на какой минуте?».
+
 ## [0.2.0] - 2026-11-30
 
 ### Added
@@ -56,6 +63,7 @@ First public release.
 - Background service for webOS 4.x (Node 0.12) with a bundled CA store.
 - Releases ship the `.ipk`, a webosbrew-style manifest and a Homebrew Channel repository index (`apps.json`).
 
+[0.3.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.3.0
 [0.2.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.2.0
 [0.1.1]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.1.1
 [0.1.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.1.0
