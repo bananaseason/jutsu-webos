@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ErrorCode, Home as HomeData, QueueItem } from "../../../shared/types";
+import { queryOfCard, useArtImage } from "../art";
 import { FocusZone } from "../focus";
 import { t } from "../i18n/ru";
 import { nav, onRefresh } from "../nav";
@@ -64,9 +65,15 @@ function play(path: string, slug: string, title: string): void {
 function Hero(props: { item: QueueItem; onEdge: ZoneEdge }) {
   const q = props.item;
   const reveal = revealByClass("home-hero");
+  // the banner (else the cover) of the anime; the site's thumbnail until it loads
+  const art = useArtImage({ slug: q.slug, title: q.title }, "wide", q.poster, true);
+  const artClass = art.kind === "banner" ? " is-banner" : art.kind === "cover" ? " is-cover" : "";
   return (
     <section class="home-hero">
-      <div class="home-hero-art" style={bgImage(q.poster)} />
+      <div
+        class={"home-hero-art" + artClass}
+        style={art.color && art.kind ? bgImage(art.src) + ";background-color:" + art.color : bgImage(art.src)}
+      />
       <div class="home-hero-scrim" />
       <div class="home-hero-text">
         <h1 class="display home-hero-title">{q.title}</h1>
@@ -233,6 +240,7 @@ export function Home() {
       id={ids[i]}
       title={q.title}
       poster={q.poster}
+      art={{ slug: q.slug, title: q.title }}
       label={wide ? q.episodeLabel : t("anime.episode", { e: q.number })}
       progressPct={q.progressPct}
       wide={wide}
@@ -351,6 +359,7 @@ export function Home() {
                 id={rIds[i]}
                 title={r.title}
                 poster={r.poster}
+                art={queryOfCard(r)}
                 autoFocus={!ctaFirst && firstRow === "rec" && i === 0}
                 revealEl={revealByClass("home-row-rec")}
                 onEnter={() => nav.push("anime", { slug: r.slug })}

@@ -6,6 +6,7 @@ import { nav } from "../nav";
 import { call, isServiceError } from "../platform/bridge";
 import { useKeys } from "../ui/hooks";
 import { Chip } from "../ui/Button";
+import { queryOfCard } from "../art";
 import { PosterCard } from "../ui/Cards";
 import { ErrorState } from "../ui/ErrorState";
 import { Skeleton } from "../ui/Feedback";
@@ -209,6 +210,7 @@ export function Catalog() {
             id={"c-" + c.slug}
             title={c.title}
             poster={c.poster}
+            art={queryOfCard(c)}
             label={cardYear(c)}
             onEnter={() => nav.push("anime", { slug: c.slug })}
           />

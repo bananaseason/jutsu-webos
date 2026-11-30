@@ -6,6 +6,7 @@ import { isWebOS } from "../platform/env";
 import { voice } from "../platform/voice";
 import type { VoiceState } from "../platform/voice";
 import { IconButton } from "../ui/Button";
+import { queryOfCard } from "../art";
 import { PosterCard } from "../ui/Cards";
 import { ErrorState } from "../ui/ErrorState";
 import { Skeleton } from "../ui/Feedback";
@@ -151,6 +152,7 @@ export function Search(props: { listen?: boolean }) {
             id={"s-r-" + c.slug}
             title={c.title}
             poster={c.poster}
+            art={queryOfCard(c)}
             label={cardYear(c)}
             autoFocus={restored.current && i === 0}
             onEnter={() => nav.push("anime", { slug: c.slug })}

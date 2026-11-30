@@ -172,3 +172,27 @@ export interface CatalogPage {
   page: number;
   hasMore: boolean;
 }
+
+// --- artwork (AniList / Kitsu) ---------------------------------------------------------------------------------
+
+/** One anime to find art for (the `artwork` method). `title` is the Russian title the site shows. */
+export interface ArtworkQuery {
+  slug: string;
+  title: string;
+  /** «Оригинальное название» (romaji), known on the anime page only */
+  originalTitle?: string;
+  /** release years of the site's listing; the matcher checks the entry against them (± 1) */
+  years?: number[];
+  /** episodes the site lists (all seasons); a wildly different count lowers the score */
+  episodes?: number;
+}
+
+export interface ArtworkInfo {
+  /** portrait poster (AniList coverImage.extraLarge / Kitsu posterImage) */
+  cover?: string;
+  /** wide header image (AniList bannerImage; Kitsu's cover image when AniList has none) */
+  banner?: string;
+  /** dominant colour of the cover, "#rrggbb" (AniList) */
+  color?: string;
+  source: "anilist" | "kitsu";
+}

@@ -186,3 +186,9 @@
 .season-tabs.has-more-right::after {
   opacity: 1;
 }
+
+/* AniList banner behind the header: sharp enough for more opacity (no blur: weak TV CPU) */
+.anime-backdrop.is-banner {
+  background-position: center;
+  opacity: 0.6;
+}

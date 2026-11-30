@@ -66,6 +66,67 @@ function anime(slug: string): AnimeDetails {
   };
 }
 
+/** canned AniList-like art: generated SVG posters / banners (sharp, offline) so screenshots show the art path */
+function fakeArt(items: unknown): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const list = Array.isArray(items) ? (items as Array<{ slug?: string; title?: string }>) : [];
+  list.forEach((it, i) => {
+    const slug = String(it.slug || "");
+    if (!slug) return;
+    if (/nomatch|zzz/.test(slug)) {
+      out[slug] = null;
+      return;
+    }
+    let h = 0;
+    for (let k = 0; k < slug.length; k++) h = (h * 31 + slug.charCodeAt(k)) % 360;
+    const svg = (w: number, hh: number, big: number) =>
+      "data:image/svg+xml," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+          w +
+          '" height="' +
+          hh +
+          '" viewBox="0 0 ' +
+          w +
+          " " +
+          hh +
+          '">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(' +
+          h +
+          ',70%,55%)"/>' +
+          '<stop offset="1" stop-color="hsl(' +
+          ((h + 70) % 360) +
+          ',65%,22%)"/></linearGradient></defs>' +
+          '<rect width="100%" height="100%" fill="url(#g)"/>' +
+          '<circle cx="' +
+          w * 0.72 +
+          '" cy="' +
+          hh * 0.38 +
+          '" r="' +
+          hh * 0.3 +
+          '" fill="rgba(255,255,255,0.18)"/>' +
+          '<text x="' +
+          w * 0.08 +
+          '" y="' +
+          hh * 0.88 +
+          '" font-family="sans-serif" font-weight="700" font-size="' +
+          big +
+          '" fill="rgba(255,255,255,0.85)">' +
+          String(it.title || slug)
+            .slice(0, 14)
+            .replace(/[<&>]/g, "") +
+          "</text></svg>",
+      );
+    out[slug] = {
+      source: "anilist",
+      cover: svg(600, 900, 70),
+      banner: i % 5 === 4 ? undefined : svg(1900, 400, 110),
+      color: "hsl(" + h + ",60%,40%)",
+    };
+  });
+  return out;
+}
+
 export function fakeTransport(method: string, params: Record<string, unknown>): Promise<Raw> {
   const wait = <T>(v: T) => new Promise<T>((res) => setTimeout(() => res(v), 250));
   const session = { cookies: [], login: "demo_user" };
@@ -95,6 +156,8 @@ export function fakeTransport(method: string, params: Record<string, unknown>): 
     // WP-V
     case "episode":
       return wait(fakeEpisode(String(params.path)));
+    case "artwork":
+      return wait({ ok: true, data: { art: fakeArt(params.items) } });
     case "proxyUrl":
       return wait({ ok: true, data: { url: String(params.url) } });
     // WP-Q: phone sign-in

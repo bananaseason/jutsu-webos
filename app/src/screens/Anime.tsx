@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { AnimeDetails, EpisodeRef, ErrorCode, SeasonGroup } from "../../../shared/types";
+import { queryOfAnime, useArtImage } from "../art";
 import { engine, FocusZone } from "../focus";
 import { t } from "../i18n/ru";
 import { nav } from "../nav";
@@ -169,6 +170,10 @@ export function Anime(props: { slug?: string; episodePath?: string }) {
   const cached = pages[slug] && Date.now() - pages[slug].at < CACHE_MS ? pages[slug].data : null;
   const [data, setData] = useState<AnimeDetails | null>(cached);
   const [errCode, setErrCode] = useState<ErrorCode | null>(null);
+  // AniList art: the cover for the poster, the banner (else the cover) for the backdrop; the site's thumbnail meanwhile
+  const artQuery = data ? queryOfAnime(slug, data) : undefined;
+  const cover = useArtImage(artQuery, "cover", data ? data.poster : undefined, true);
+  const wide = useArtImage(artQuery, "wide", data ? data.poster : undefined, true);
   const place = places[slug];
   // the player came back with the episode to land on (Back from the next-episode card, an autoplay chain)
   const wantPath = props.episodePath ? String(props.episodePath) : "";
@@ -303,10 +308,20 @@ export function Anime(props: { slug?: string; episodePath?: string }) {
     <div class="anime">
       <Page class="anime-page" inset={54} onScroll={setScrollY}>
         <div class="anime-content">
-          <div class="anime-backdrop" style={bgImage(data.poster)} />
+          <div
+            class={"anime-backdrop" + (wide.kind === "banner" ? " is-banner" : "")}
+            style={bgImage(wide.src)}
+          />
           <div class="anime-backdrop-scrim" />
           <header class="anime-header">
-            <div class="anime-poster" style={bgImage(data.poster)} />
+            <div
+              class="anime-poster"
+              style={
+                cover.color && cover.kind
+                  ? bgImage(cover.src) + ";background-color:" + cover.color
+                  : bgImage(cover.src)
+              }
+            />
             <div class="anime-info">
               <h1 class="display anime-title">{data.title}</h1>
               {data.originalTitle ? <div class="body-lg anime-original">{data.originalTitle}</div> : null}

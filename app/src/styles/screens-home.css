@@ -149,3 +149,14 @@
 .home .row-viewport {
   margin-top: 0.25rem;
 }
+
+/* AniList art: a banner is wide and sharp enough to carry more of the picture; a portrait cover is cropped to a
+   strip around the upper third (faces). The dark gradient (.home-hero-scrim) keeps the left-hand text readable. */
+.home-hero-art.is-banner {
+  background-position: center;
+  opacity: 0.7;
+}
+.home-hero-art.is-cover {
+  background-position: center 20%;
+  opacity: 0.55;
+}

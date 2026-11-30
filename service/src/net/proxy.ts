@@ -30,6 +30,24 @@ export function isAllowedUpstream(url: string): boolean {
   return /(^|\.)(yandexwebcache\.org|jut\.su)$/i.test(u.hostname);
 }
 
+/** Image hosts of the artwork (AniList covers and banners, Kitsu images): https, default port, no credentials. */
+const IMAGE_HOSTS = ["s4.anilist.co", "img.anili.st", "media.kitsu.app", "media.kitsu.io"];
+
+export function isAllowedImage(url: string): boolean {
+  const u = parseUrl(url);
+  if (u.protocol !== "https:" || !u.hostname || u.auth || u.port) return false;
+  return IMAGE_HOSTS.indexOf(u.hostname.toLowerCase()) >= 0;
+}
+
+const IMAGE_PASS_HEADERS = [
+  "content-type",
+  "content-length",
+  "cache-control",
+  "etag",
+  "last-modified",
+  "expires",
+];
+
 export interface ProxyOptions {
   ttlMs?: number; // default 6 h
   now?: () => number;
@@ -38,6 +56,8 @@ export interface ProxyOptions {
   allowUrl?: (url: string) => boolean;
   fetch?: typeof fetchStream;
   referer?: string;
+  /** upstream filter of the /img route (default isAllowedImage) */
+  allowImage?: (url: string) => boolean;
 }
 
 /** For yandexwebcache the plain-http form works too and costs the TV less CPU: try it first, https second. */
@@ -59,6 +79,7 @@ export class StreamProxy {
   private fetch: typeof fetchStream;
   private referer: string;
   private allowUrl: (url: string) => boolean;
+  private allowImage: (url: string) => boolean;
 
   constructor(opts: ProxyOptions = {}) {
     this.ttl = opts.ttlMs === undefined ? 6 * 3600 * 1000 : opts.ttlMs;
@@ -67,6 +88,7 @@ export class StreamProxy {
     this.fetch = opts.fetch || fetchStream;
     this.referer = opts.referer || "https://jut.su/";
     this.allowUrl = opts.allowUrl || isAllowedUpstream;
+    this.allowImage = opts.allowImage || isAllowedImage;
   }
 
   register(url: string, ua: string): string {
@@ -116,6 +138,13 @@ export class StreamProxy {
     return "http://127.0.0.1:" + port + "/v/" + this.register(url, ua);
   }
 
+  /** a loopback URL that serves the (allowlisted) image: `http://127.0.0.1:PORT/img?u=<encoded URL>` */
+  async imageUrlFor(url: string): Promise<string> {
+    if (!this.allowImage(url)) throw new Error("image host not allowed");
+    const port = await this.start();
+    return "http://127.0.0.1:" + port + "/img?u=" + encodeURIComponent(url);
+  }
+
   close(): Promise<void> {
     const server = this.server;
     this.server = null;
@@ -127,6 +156,7 @@ export class StreamProxy {
   /** request listener; also mounted by the dev server under /v/ */
   handle(req: http.IncomingMessage, res: http.ServerResponse): void {
     const method = req.method || "GET";
+    if ((req.url || "").indexOf("/img?") === 0) return this.handleImage(req, res);
     const m = /^\/v\/([A-Za-z0-9_-]+)(?:\.[A-Za-z0-9]+)?(?:\?.*)?$/.exec(req.url || "");
     if ((method !== "GET" && method !== "HEAD") || !m) {
       res.writeHead(method === "GET" || method === "HEAD" ? 404 : 405);
@@ -211,5 +241,65 @@ export class StreamProxy {
       if (!res.headersSent) res.writeHead(502);
       res.end();
     });
+  }
+
+  /** GET /img?u=<url>: an image of an allowlisted host, passed through with its cache headers */
+  private handleImage(req: http.IncomingMessage, res: http.ServerResponse): void {
+    const fail = (status: number): void => {
+      if (!res.headersSent) res.writeHead(status);
+      res.end();
+    };
+    if (req.method !== "GET") return fail(405);
+    const m = /^\/img\?u=([^&]+)$/.exec(req.url || "");
+    let target = "";
+    try {
+      target = m ? decodeURIComponent(m[1]) : "";
+    } catch {
+      target = "";
+    }
+    if (!target || !this.allowImage(target)) return fail(403);
+    const handle: AbortHandle = { abort: () => undefined };
+    let upstream: StreamResponse | null = null;
+    let gone = false;
+    res.on("close", () => {
+      gone = true;
+      if (upstream) upstream.stream.destroy();
+      else handle.abort();
+    });
+    this.fetch({
+      method: "GET",
+      url: target,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Linux; Web0S) jutsu-webos",
+        Accept: "image/*,*/*;q=0.5",
+        "Accept-Encoding": "identity",
+      },
+      timeoutMs: this.timeoutMs,
+      handle,
+      allowUrl: this.allowImage,
+    }).then(
+      (r) => {
+        upstream = r;
+        const type = String(r.headers["content-type"] || "");
+        if (gone || r.status !== 200 || type.toLowerCase().indexOf("image/") !== 0) {
+          r.stream.destroy();
+          return fail(gone ? 499 : r.status === 404 ? 404 : 502);
+        }
+        const out: { [k: string]: string } = {};
+        IMAGE_PASS_HEADERS.forEach((h) => {
+          const v = r.headers[h];
+          if (typeof v === "string") out[h] = v;
+        });
+        if (!out["cache-control"]) out["cache-control"] = "public, max-age=604800";
+        res.writeHead(200, out);
+        r.stream.on("error", () => res.destroy());
+        r.stream.on("aborted", () => res.destroy());
+        r.stream.pipe(res);
+      },
+      (e: Error) => {
+        console.log("proxy: image upstream failed: " + (e && e.message));
+        fail(502);
+      },
+    );
   }
 }

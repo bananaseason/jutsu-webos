@@ -1,6 +1,8 @@
 // Service methods (Luna: luna://<SERVICE_ID>/<method>; dev: POST /api/<method>). Params extend CallBase.
 import type {
   AnimeDetails,
+  ArtworkInfo,
+  ArtworkQuery,
   CallBase,
   CatalogFilters,
   CatalogPage,
@@ -47,7 +49,19 @@ export interface Methods {
     params: CallBase & { path: string; pviewId: string; category: string; durationS?: number };
     result: { reply: string };
   };
-  /** local HTTP proxy for the video (fallback when the player's UA cannot be matched); see ARCHITECTURE.md */
+  /**
+   * Posters and banners from AniList (Kitsu as a fallback) matched to jut.su anime. `art[slug]`: the art, `null` =
+   * no confident match (the caller keeps the site thumbnail and retries in a week), absent = could not be decided now
+   * (rate limit, network, deadline: retry soon). At most 30 items; needs no session.
+   */
+  artwork: {
+    params: CallBase & { items: ArtworkQuery[] };
+    result: { art: { [slug: string]: ArtworkInfo | null } };
+  };
+  /**
+   * local HTTP proxy for the video (fallback when the player's UA cannot be matched; see ARCHITECTURE.md) or, for an
+   * image URL of the artwork hosts, for the image (the TV's old certificate store may refuse them)
+   */
   proxyUrl: { params: CallBase & { url: string }; result: { url: string } };
   /** phone pairing (docs/PRODUCT.md §3.1a): starts the LAN page server (or reuses it) and a one-time code; `renew` mints a new code */
   pairStart: {
