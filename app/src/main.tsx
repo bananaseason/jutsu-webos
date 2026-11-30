@@ -5,7 +5,7 @@ import "./styles/screens.css";
 import { App, startScreen } from "./app";
 import { nav } from "./nav";
 import type { ScreenName } from "./nav";
-import { queryFlag } from "./platform/env";
+import { bringToFront, queryFlag } from "./platform/env";
 import { initBridge } from "./platform/bridge";
 import { installKeys } from "./platform/keys";
 import { installPointer } from "./platform/pointer";
@@ -20,6 +20,10 @@ initBridge();
 applySettings(storage.getSettings().reduceMotion);
 storage.subscribeSettings((s) => applySettings(s.reduceMotion));
 installKeys();
+// appinfo.json has handlesRelaunch: true, so webOS does not bring a running app to the front by itself when it is
+// launched again (from the home screen, Home Assistant): the app must activate itself, else it stays hidden (seen on
+// the TV, 2026-11-30: «the app does not open any more» after it had been minimized).
+document.addEventListener("webOSRelaunch", bringToFront);
 installPointer();
 if (__DEV__ && queryFlag("anon")) storage.setAnon(true); // dev: skip the sign-in screen
 const devScreen = __DEV__ ? /[?&]screen=(\w+)/.exec(window.location.search) : null;

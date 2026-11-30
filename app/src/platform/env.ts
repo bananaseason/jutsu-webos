@@ -47,3 +47,17 @@ export function queryFlag(name: string): boolean {
     return false;
   }
 }
+
+/** Bring the app window to the front (webOS: PalmSystem.activate, webOSSystem.activate on newer TVs). */
+export function bringToFront(): void {
+  const w = window as unknown as {
+    PalmSystem?: { activate?: () => void };
+    webOSSystem?: { activate?: () => void };
+  };
+  try {
+    if (w.webOSSystem && w.webOSSystem.activate) w.webOSSystem.activate();
+    else if (w.PalmSystem && w.PalmSystem.activate) w.PalmSystem.activate();
+  } catch {
+    /* not on a TV */
+  }
+}

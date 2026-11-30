@@ -35,3 +35,14 @@ describe("deep-link launch parameters", () => {
     expect(parseLaunch({ action: "rm" })).toBeNull();
   });
 });
+
+describe("relaunch brings the app to the front", () => {
+  it("calls PalmSystem.activate", async () => {
+    const { bringToFront } = await import("../../app/src/platform/env");
+    let n = 0;
+    (window as unknown as { PalmSystem: unknown }).PalmSystem = { activate: () => n++ };
+    bringToFront();
+    expect(n).toBe(1);
+    delete (window as unknown as { PalmSystem?: unknown }).PalmSystem;
+  });
+});
