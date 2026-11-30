@@ -1,0 +1,37 @@
+import "./setup";
+import { describe, expect, it } from "vitest";
+import { parseLaunch } from "../../app/src/platform/launch";
+
+describe("deep-link launch parameters", () => {
+  it("play: flat, nested under jutsu, as a JSON string, or a full jut.su URL", () => {
+    const want = { action: "play", path: "horimiya/season-2/episode-8.html", slug: "horimiya" };
+    expect(parseLaunch({ action: "play", path: "horimiya/season-2/episode-8.html" })).toEqual(want);
+    expect(parseLaunch({ jutsu: { action: "play", path: "/horimiya/season-2/episode-8.html" } })).toEqual(
+      want,
+    );
+    expect(
+      parseLaunch(
+        JSON.stringify({ action: "play", path: "https://jut.su/horimiya/season-2/episode-8.html" }),
+      ),
+    ).toEqual(want);
+    expect(parseLaunch({ action: "play", path: "oneepiece/film-1.html", title: "Ван Пис" })).toEqual({
+      action: "play",
+      path: "oneepiece/film-1.html",
+      slug: "oneepiece",
+      title: "Ван Пис",
+    });
+  });
+  it("anime and home", () => {
+    expect(parseLaunch({ action: "anime", slug: "horimiya" })).toEqual({ action: "anime", slug: "horimiya" });
+    expect(parseLaunch({ action: "home" })).toEqual({ action: "home" });
+  });
+  it("ignores anything else", () => {
+    expect(parseLaunch(undefined)).toBeNull();
+    expect(parseLaunch("not json")).toBeNull();
+    expect(parseLaunch({})).toBeNull();
+    expect(parseLaunch({ action: "play", path: "../../etc/passwd" })).toBeNull();
+    expect(parseLaunch({ action: "play", path: "https://evil.example/x/episode-1.html" })).toBeNull();
+    expect(parseLaunch({ action: "anime", slug: "Bad Slug" })).toBeNull();
+    expect(parseLaunch({ action: "rm" })).toBeNull();
+  });
+});

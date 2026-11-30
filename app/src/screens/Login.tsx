@@ -17,6 +17,7 @@ import type { QrShape } from "../ui/qr";
 import { Pairing, serviceApi } from "./pairing";
 import type { PairInfo } from "./pairing";
 import { TextField } from "../ui/TextField";
+import { afterSignIn } from "../platform/launch";
 
 /** idle time before the QR card dims */
 export const QR_DIM_MS = 120000;
@@ -151,7 +152,7 @@ export function Login(props: { onDone?: () => void }) {
 
   const done = () => {
     if (props.onDone) props.onDone();
-    else nav.reset("home");
+    else afterSignIn(); // home, or the episode a deep link (Home Assistant) asked for before the sign-in
   };
 
   const phoneLogin = async (phoneUser: string, phonePass: string) => {

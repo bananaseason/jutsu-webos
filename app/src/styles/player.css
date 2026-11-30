@@ -161,14 +161,18 @@
   margin: 0 1.5rem;
   border-radius: 0.25rem;
   background: rgba(255, 255, 255, 0.35);
-  transition: transform var(--t-base) var(--ease-out);
 }
+/* Focus thickens the track itself: a transform on it would also stretch the knob, the time bubble and the labels
+   inside it (seen on the TV: an oval knob, a tall «3:39»). */
 .osd-bar[data-focus] .osd-track {
-  transform: scaleY(1.5);
+  height: 0.75rem;
+  border-radius: 0.375rem;
+  background: rgba(255, 255, 255, 0.45);
 }
 .osd-seg {
   position: absolute;
-  top: -0.125rem;
+  top: 50%;
+  margin-top: -0.375rem;
   height: 0.75rem;
   background: rgba(255, 255, 255, 0.6);
   border-left: 0.25rem solid #fff;
@@ -177,7 +181,7 @@
 .osd-seg-label {
   position: absolute;
   left: -0.25rem;
-  top: 1.25rem;
+  top: 1.5rem;
   font-size: 1.625rem;
   line-height: 2rem;
   font-weight: 600;

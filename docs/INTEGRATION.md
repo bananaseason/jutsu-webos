@@ -1,0 +1,39 @@
+# Starting Jutsu from Home Assistant (or anything that can launch a webOS app)
+
+The app accepts webOS launch parameters, on a cold start (`PalmSystem.launchParams`) and while it is running
+(`webOSRelaunch`, `handlesRelaunch: true` in `appinfo.json`). App id: `com.github.kleinpimmel.jutsu`.
+
+| params | what the app does |
+| --- | --- |
+| `{"action": "play", "path": "horimiya/season-2/episode-8.html", "slug": "horimiya", "title": "Хоримия"}` | plays that episode on the TV (resume from the site's saved position, progress written back to jut.su as usual); `slug` and `title` are optional, `path` may also be a full `https://jut.su/…` URL |
+| `{"action": "anime", "slug": "horimiya"}` | opens the anime page |
+| `{"action": "home"}` | Home |
+
+The same object may be nested under a `jutsu` key. Anything else just brings the app to the front. A `play` that arrives
+while the TV has no signed-in account opens the sign-in screen and starts the episode right after the sign-in. A new
+`play` while an episode is playing ends that one the normal way (final progress save) and starts the new one.
+
+## Home Assistant (LG webOS TV integration)
+
+```yaml
+action: webostv.command
+target:
+  entity_id: media_player.living_room_tv
+data:
+  command: system.launcher/launch
+  payload:
+    id: com.github.kleinpimmel.jutsu
+    params:
+      action: play
+      path: horimiya/season-2/episode-8.html
+```
+
+The TV has to be on (turn it on first: `media_player.turn_on`, Wake-on-LAN). Detect that the app is installed with
+`webostv.command` → `com.webos.applicationManager/listLaunchPoints` (look for the app id) or the media player's source
+list, which shows «Jutsu».
+
+## Root shell on the TV
+
+```bash
+luna-send -n 1 luna://com.webos.service.applicationmanager/launch '{"id":"com.github.kleinpimmel.jutsu","params":{"action":"anime","slug":"horimiya"}}'
+```

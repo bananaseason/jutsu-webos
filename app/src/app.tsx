@@ -13,6 +13,7 @@ import { useLifecycle, useNavVersion } from "./ui/hooks";
 import { dialogLayer } from "./ui/overlay";
 import { HintBar, TopBar } from "./ui/TopBar";
 import { storage } from "./platform/storage";
+import { applyIntent, parseLaunch } from "./platform/launch";
 
 /** Crash guard: a screen that throws becomes the generic error state with «Повторить». */
 class ErrorBoundary extends Component<{ children?: ComponentChildren }, { failed: boolean }> {
@@ -78,7 +79,9 @@ export function App() {
   useLifecycle({
     onRelaunch: (p) => {
       setExitOpen(false);
-      emitRelaunch(p);
+      const intent = parseLaunch(p);
+      if (intent) applyIntent(intent);
+      else emitRelaunch(p);
     },
   });
 
