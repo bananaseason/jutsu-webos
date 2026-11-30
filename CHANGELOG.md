@@ -3,6 +3,24 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-11-30
+
+### Fixed
+
+- The app did not come back to the screen when it was opened again after being sent to the background (Home button):
+  it now activates itself on relaunch.
+- The focused seek bar stretched its knob into an oval and the time bubble.
+- Episodes that were started but not finished were missing from the anime page.
+
+### Added
+
+- Deep links: Home Assistant (or anything that can launch a webOS app) can start an episode or open an anime page in
+  the app — see `docs/INTEGRATION.md`.
+
+### Changed
+
+- No «ОП»/«ЭД» labels under the seek bar; the segments alone mark the opening and the ending.
+
 ## [0.1.0] - 2026-11-30
 
 First public release.
@@ -23,4 +41,5 @@ First public release.
 - Background service for webOS 4.x (Node 0.12) with a bundled CA store.
 - Releases ship the `.ipk`, a webosbrew-style manifest and a Homebrew Channel repository index (`apps.json`).
 
+[0.1.1]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.1.1
 [0.1.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.1.0
