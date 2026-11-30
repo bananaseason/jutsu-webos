@@ -13,7 +13,13 @@ The same object may be nested under a `jutsu` key. Anything else just brings the
 while the TV has no signed-in account opens the sign-in screen and starts the episode right after the sign-in. A new
 `play` while an episode is playing ends that one the normal way (final progress save) and starts the new one.
 
-## Home Assistant (LG webOS TV integration)
+## Home Assistant
+
+The [Jutsu TV](https://github.com/kleinpimmel/jutsu-ha) integration (HACS) uses this out of the box since its 0.2.0:
+for an LG target with the app installed (≥ 0.1.1) it starts episodes in the app instead of DLNA (option «lg_app», on
+by default) and leaves progress to the app.
+
+### By hand (LG webOS TV integration)
 
 ```yaml
 action: webostv.command

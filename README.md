@@ -45,6 +45,8 @@
   in a row (sleep and OLED protection).
 - **Progress synced like the site's own player**, so jut.su, your phone and the TV always agree on what you watched.
 - **No server needed.** Everything runs on the TV. The app's small background service talks to jut.su directly.
+- **Home Assistant:** the [Jutsu TV](https://github.com/kleinpimmel/jutsu-ha) integration starts episodes in this app
+  (by voice, Telegram or a dashboard); any automation can too, see [docs/INTEGRATION.md](docs/INTEGRATION.md).
 - Fast on old TVs (built for the 2018 webOS 4.4 engine), dark OLED-friendly UI, pointer and arrow-key navigation.
 
 ## Install
