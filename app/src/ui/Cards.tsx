@@ -1,4 +1,6 @@
 import type { ComponentChildren } from "preact";
+import type { ArtworkQuery } from "../../../shared/types";
+import { useArtImage } from "../art/use-art";
 import { Focusable } from "../focus";
 import type { FocusableOptions } from "../focus";
 import { t } from "../i18n/ru";
@@ -11,6 +13,8 @@ function bg(url: string | undefined): string | undefined {
 export interface PosterCardProps extends FocusableOptions {
   title: string;
   poster?: string;
+  /** the anime behind the tile: its AniList cover (banner on wide tiles) replaces `poster` once known */
+  art?: ArtworkQuery;
   /** line under the title, e.g. «Серия 12» */
   label?: string;
   /** tag top-left, e.g. t("home.badge_new") */
@@ -25,6 +29,8 @@ export interface PosterCardProps extends FocusableOptions {
 /** Poster tile 200×300 (2:3) with 2-line title and optional label, badge and progress. */
 export function PosterCard(props: PosterCardProps) {
   const pct = props.progressPct || 0;
+  const pick = useArtImage(props.art, props.wide ? "wide" : "cover", props.poster);
+  const style = bg(pick.src);
   return (
     <Focusable
       {...props}
@@ -32,7 +38,7 @@ export function PosterCard(props: PosterCardProps) {
       role="button"
     >
       <div class="card-media">
-        <div class="card-img" style={bg(props.poster)} />
+        <div class="card-img" style={style} />
         {props.badge ? <span class="tag tag-top-left">{props.badge}</span> : null}
         {pct > 0 ? (
           <div class="progress progress-bottom">

@@ -1,5 +1,5 @@
 // Typed localStorage (ARCHITECTURE §7). Every access is wrapped: storage can throw or be unavailable.
-import type { Home, Session } from "../../../shared/types";
+import type { ArtworkInfo, Home, Session } from "../../../shared/types";
 
 export type Quality = "auto" | 1080 | 720 | 480 | 360;
 export type VideoMode = "auto" | "direct" | "proxy";
@@ -20,6 +20,14 @@ export interface Credentials {
   password: string;
 }
 
+/** one artwork cache entry: `a` null = no confident match, `t` fetched at, `u` last used (LRU) */
+export interface ArtEntry {
+  a: ArtworkInfo | null;
+  t: number;
+  u: number;
+}
+export type ArtStore = { [slug: string]: ArtEntry };
+
 export const DEFAULT_SETTINGS: Settings = {
   autoplay: true,
   skipOpening: false,
@@ -36,6 +44,7 @@ const K = {
   settings: "jutsu.settings",
   home: "jutsu.cache.home",
   anon: "jutsu.anon",
+  art: "jutsu.art.v1",
 };
 
 function read<T>(key: string): T | null {
@@ -119,6 +128,14 @@ export const storage = {
   setHomeCache(h: Home | null): void {
     if (h) write(K.home, h);
     else remove(K.home);
+  },
+  getArt(): ArtStore | null {
+    const v = read<ArtStore>(K.art);
+    return v && typeof v === "object" ? v : null;
+  },
+  setArt(a: ArtStore | null): void {
+    if (a) write(K.art, a);
+    else remove(K.art);
   },
   /** the user chose «Смотреть без входа» */
   getAnon(): boolean {

@@ -3,6 +3,20 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-11-30
+
+### Added
+
+- Sharp posters and banners from AniList (Kitsu as a fallback for banners), matched to the jut.su anime: Home hero,
+  poster tiles, the anime page. The site's thumbnail shows first and stays when there is no confident match. Images
+  load through a loopback proxy on the TV when its browser does not trust the image host's certificate.
+
+### Fixed
+
+- Season tabs on the anime page were clipped at the top and bottom when focused.
+- «Продолжить» on the anime page follows the account's «На очереди» episode; a season the site calls «Кусочек (2 сезон)»
+  reads «2 сезон · Кусочек».
+
 ## [0.1.1] - 2026-11-30
 
 ### Fixed
@@ -41,5 +55,6 @@ First public release.
 - Background service for webOS 4.x (Node 0.12) with a bundled CA store.
 - Releases ship the `.ipk`, a webosbrew-style manifest and a Homebrew Channel repository index (`apps.json`).
 
+[0.2.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.2.0
 [0.1.1]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.1.1
 [0.1.0]: https://github.com/kleinpimmel/jutsu-webos/releases/tag/v0.1.0

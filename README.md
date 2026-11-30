@@ -115,6 +115,10 @@ plays on jut.su in a browser with the same account.
 **Will my progress show on the site?** Yes. The app saves your position every 37 seconds and marks the episode watched
 at the ending, the same way the site's player does, so «На очереди» on jut.su moves on.
 
+**Where do the posters and banners come from?** (Откуда обложки?) From AniList, matched to the jut.su title by its
+original name, slug, release year and episode count; Kitsu fills in a banner when AniList has none. The site's own small
+thumbnail shows first and stays for anything that has no confident match. Nothing is sent about you: only anime titles.
+
 **Which TVs work?** webOS 4.0 and newer (2018+). Developed and tested on an LG OLED65E8 with webOS 4.4.3. Reports from
 other models are welcome in the issues.
 
@@ -152,6 +156,10 @@ webOS Dev Manager или `ares-install`.
 
 **Логин и пароль** хранятся только на телевизоре и никуда, кроме jut.su, не отправляются. Нужен ли Jutsu+ — так же, как
 на сайте: серии, закрытые Jutsu+, без подписки не играют.
+
+**Откуда обложки:** с AniList (постер и широкий баннер), подбираются к названию на jut.su по оригинальному названию,
+адресу, году и числу серий; если баннера нет, берётся с Kitsu. Пока картинка грузится, показывается маленькая миниатюра
+сайта; её же видно, если уверенного совпадения нет.
 
 Если что-то не работает — откройте issue с моделью ТВ, версией webOS и тем, что вы делали. Звёздочка на GitHub помогает
 другим найти приложение ⭐

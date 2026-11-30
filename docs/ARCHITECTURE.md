@@ -61,6 +61,8 @@ service/src/
   site/parse-*.ts       pure parsers: home, anime (+hub), episode, catalog,    WP-P
                         filters, login result
   site/progress.ts      pure builders of the progress queries                  WP-P
+  artwork/*.ts          AniList / Kitsu artwork matching (port of jutsu-tv's artwork/): fuzz, match, matcher,   art
+                        providers (batched GraphQL, rate limit), resolver (§10)
   jutsu.ts              JutsuClient: session + throttle + get/post + hashes     WP-S
   handlers.ts           one function per method of shared/api.ts                WP-S
   index.ts              webos-service registration (Luna)                       WP-S
@@ -75,6 +77,7 @@ app/src/
   i18n/ru.ts            all UI strings (UX.md microcopy table)                  WP-U
   screens/Login.tsx, Settings.tsx                                               WP-U
   screens/Home.tsx, Search.tsx, Catalog.tsx, Anime.tsx                          WP-B
+  art/*.ts              artwork cache (localStorage), loader, image fallback, useArtImage hook (§10)   art
   player/*.tsx|ts       Player screen, OSD, tracker (pure), skip, autoplay      WP-V
 scripts/build.mjs, package.mjs, dev.mjs, icons                                  integrator / WP-S (dev.mjs)
 tests/service/**, tests/app/**, tests/fixtures/**                               each WP its own
@@ -171,12 +174,64 @@ Verified on the TV in spike S-VOICE (docs/SPIKES.md).
 браузера, попробуйте позже»; `parse` → «Сайт изменился, обновите приложение» + link to the repo; `not_found` →
 «Не найдено».
 
-## 10. Tests and CI
+## 10. Artwork (AniList posters and banners)
+
+jut.su's own thumbnails (`gen.jut.su/uploads/animethumbs/anime_<slug>.jpg`, ~200×280) look soft on a 4K TV and the Home
+hero stretched one ~5×. The `artwork` method matches every anime to its AniList entry (`coverImage.extraLarge` for
+posters, `bannerImage` for wide headers; Kitsu's cover image when AniList has no banner) and the app swaps the images in
+after the first paint. The site thumbnail stays as the placeholder and as the fallback for anything unmatched.
+
+**Matching** (`service/src/artwork/`, a faithful port of jutsu-tv's `artwork/{match,anilist,providers,resolver}.py`
+without the LLM strategy; `fuzz.ts` reproduces rapidfuzz's `ratio` / `WRatio`, checked against rapidfuzz's own numbers in
+`tests/fixtures/artwork/rapidfuzz.json`):
+
+1. `original` — «Оригинальное название» against the entry's romaji / English / native titles (score ≥ 80);
+2. `fuzzy` — the same search, every title incl. AniList `synonyms` counts;
+3. `slug` — jut.su slugs are mostly romaji (`yozakura-san-chi`): searched, accepted at ≥ 88 and only when no second
+   entry is within 3 points (unless the best scores ≥ 95);
+4. `synonym` — the Russian title searched on AniList, matched against the synonyms (≥ 85, same ambiguity rule).
+
+Every score loses 1.5 per rank position, 15 when the entry has far more episodes than the site lists (5 when far fewer),
+12 when its `seasonYear` is outside the site's years ± 1. No original title and the slug failed → the service reads the
+anime's page (facts block only, through `JutsuClient`, throttled, **at most 5 pages per call**) and retries with the
+original title and the years. Kitsu (`kitsu.io/api/edge/anime?filter[text]=`) supplies the banner when the matched
+AniList entry has none, and the whole art (`source: "kitsu"`) when AniList has no confident match.
+
+**Method** `artwork {items: [{slug, title, originalTitle?, years?, episodes?}] ≤ 30}` →
+`{art: {slug: {cover?, banner?, color?, source} | null}}`. `null` = no confident match; a slug **missing** from `art`
+could not be decided now (rate limit, network, the 24 s budget of the call): the app asks again later. The searches of all
+items are collected per tick and sent as aliased GraphQL (`q0: Page(...) { media(search: $s0) }`, ≤ 10 searches per
+request, identical queries once). AniList allows ~30 requests/min: the limiter keeps 28 per 60 s, a 429 waits its
+`Retry-After` (or fails the unfinished items at once when that is past the call's budget; the block is remembered for the
+next calls). 5xx / network errors: 3 attempts. TLS uses the bundled CA (`service/ca`); proven on real Node 0.12.18.
+
+**Images on the TV.** The TV's Chromium 53 may not trust the certificate chain of `s4.anilist.co` / `media.kitsu.*`. The
+app therefore loads every art URL through `new Image()` first (`app/src/art/image.ts`); on `onerror` of an artwork host it
+asks `proxyUrl {url}` — for these hosts the service answers `http://127.0.0.1:PORT/img?u=<encoded URL>` — and retries
+once through the loopback proxy (`net/proxy.ts`: GET only, hosts `s4.anilist.co`, `img.anili.st`, `media.kitsu.app`,
+`media.kitsu.io`, https, `image/*` responses only, upstream cache headers passed, 7-day default). A host whose direct load
+failed while the proxy worked goes through the proxy first next time; the proxy base address is learned from the first
+answer (no Luna call per image) and renewed once when the service restarted on another port. No setting.
+
+**App** (`app/src/art/`): `cache.ts` keeps `jutsu.art.v1` in localStorage (slug → `{a, t, u}`; hits 90 days, `null`
+retried after 7 days, ≤ 600 entries, least recently used dropped first; also removed by «Выйти» like every `jutsu.*` key);
+`loader.ts` queues the slugs of the tiles that mount, debounces 300 ms, sends batches ≤ 30, one request at a time, hero and
+anime page first, backs a failed or undecided slug off for 60 s, and asks a cached `null` once more when the anime page
+brings the original title; `use-art.ts` (`useArtImage`) returns the placeholder first and the art once it loaded. Nothing
+here blocks the first paint or moves focus. Used by: Home hero (banner, else the cover cropped to the upper third, under
+the dark `home-hero-scrim` gradient; no CSS blur) and the wide «Продолжить» tiles (banner), every poster tile on
+Home / Search / Catalog (cover), the anime page (cover poster + banner backdrop). `?fake=1` returns generated SVG art.
+
+Live check (anonymous): `node scripts/smoke-art.mjs` (15 known slugs, original titles given) or `--no-original`
+(Russian titles only, like list cards).
+
+## 11. Tests and CI
 
 - `npm test` (vitest): service parsers against trimmed fixtures in `tests/fixtures/site/` (no personal data: the
   logged-in fixtures are reduced to the markup the parsers need, with invented titles where a page was personal);
   cookie jar, cp1251, http client against a local test server, proxy Range passthrough; app: focus engine, tracker,
-  keyboard layout, bridge (jsdom).
+  keyboard layout, bridge (jsdom); artwork: rapidfuzz parity, scoring, strategies, GraphQL batching / 429 / rate limit,
+  image proxy route, app cache (TTL, LRU), loader and the img-error → proxy fallback.
 - `npm run lint` = ESLint + `tsc --noEmit`; `npm run format:check`.
 - `npm run package` → `dist/<app id>_<version>_all.ipk` + `dist/manifest.json` (Homebrew Channel manifest with the
   sha256). CI runs lint, tests, package, and the webOS compat check; a tag `v*` publishes a GitHub release with the

@@ -112,7 +112,7 @@ export function startDevServer(opts: DevServerOptions): Promise<http.Server> {
       );
       return;
     }
-    if (url.indexOf("/v/") === 0) return sharedProxy.handle(req, res);
+    if (url.indexOf("/v/") === 0 || url.indexOf("/img?") === 0) return sharedProxy.handle(req, res);
     serveStatic(root, url, res);
   });
   return new Promise((resolve, reject) => {

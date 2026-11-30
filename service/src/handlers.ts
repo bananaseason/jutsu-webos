@@ -2,6 +2,7 @@
 import type { MethodName, Params, Result } from "../../shared/api";
 import type {
   AnimeDetails,
+  ArtworkQuery,
   CallBase,
   CatalogFilters,
   ErrorCode,
@@ -11,7 +12,10 @@ import type {
 } from "../../shared/types";
 import { JutsuClient, ServiceError, SITE_CONST, SupersededError } from "./jutsu";
 import { caMode } from "./net/http";
-import { StreamProxy, isAllowedUpstream } from "./net/proxy";
+import { AniListClient, KitsuClient } from "./artwork/providers";
+import { MAX_ITEMS, resolveArtwork } from "./artwork/resolver";
+import type { ResolveDeps } from "./artwork/resolver";
+import { StreamProxy, isAllowedImage, isAllowedUpstream } from "./net/proxy";
 import { PairServer, sharedPair } from "./pair";
 import * as site from "./site";
 
@@ -20,6 +24,8 @@ declare const __APP_VERSION__: string | undefined;
 const ANIME_TTL_MS = 5 * 60 * 1000;
 const FILTERS_TTL_MS = 60 * 60 * 1000;
 const PAGE_HASH_TTL_MS = 30 * 60 * 1000;
+/** the app gives a service call 30 s: answer with what is decided by then */
+const ARTWORK_BUDGET_MS = 24000;
 
 const ERROR_CODES: ErrorCode[] = [
   "login_required",
@@ -42,6 +48,10 @@ export interface HandlerDeps {
   proxy?: StreamProxy;
   pair?: PairServer;
   now?: () => number;
+  /** artwork providers (tests; default: the real AniList / Kitsu clients, one rate limiter per process) */
+  anilist?: ResolveDeps["anilist"];
+  kitsu?: ResolveDeps["kitsu"];
+  artworkBudgetMs?: number;
   log?: (line: string) => void;
 }
 
@@ -74,6 +84,20 @@ function cleanPath(path: unknown): string {
   return p;
 }
 
+function cleanArtworkQuery(it: unknown): ArtworkQuery {
+  const o = (it && typeof it === "object" ? it : {}) as { [k: string]: unknown };
+  const slug = requireString(o.slug, "slug");
+  if (!/^[A-Za-z0-9_-]+$/.test(slug)) throw bad("bad slug: " + slug);
+  const q: ArtworkQuery = { slug, title: typeof o.title === "string" ? o.title.slice(0, 200) : "" };
+  if (typeof o.originalTitle === "string" && o.originalTitle.trim())
+    q.originalTitle = o.originalTitle.trim().slice(0, 200);
+  if (Array.isArray(o.years))
+    q.years = o.years.filter((y) => typeof y === "number" && isFinite(y)) as number[];
+  if (typeof o.episodes === "number" && isFinite(o.episodes) && o.episodes > 0)
+    q.episodes = Math.floor(o.episodes);
+  return q;
+}
+
 function requireString(v: unknown, name: string): string {
   if (typeof v !== "string" || !v) throw bad(name + " is required");
   return v;
@@ -89,6 +113,8 @@ export function createHandlers(deps: HandlerDeps = {}): HandlerTable {
   const log = deps.log || ((line: string) => console.log(line));
   const proxy = deps.proxy || new StreamProxy();
   const pair = deps.pair || sharedPair();
+  const anilist = deps.anilist || new AniListClient({});
+  const kitsu = deps.kitsu || new KitsuClient({});
   const makeClient = deps.makeClient || ((s, ua) => new JutsuClient(s, ua));
 
   const animeCache: { [key: string]: Cached<AnimeDetails> } = {};
@@ -367,9 +393,52 @@ export function createHandlers(deps: HandlerDeps = {}): HandlerTable {
         return { reply };
       }),
 
+    artwork: (p) =>
+      run("artwork", p, async (c) => {
+        const raw = p && Array.isArray(p.items) ? p.items : null;
+        if (!raw) throw bad("items is required");
+        if (raw.length > MAX_ITEMS) throw bad("at most " + MAX_ITEMS + " items");
+        const items: ArtworkQuery[] = raw.map((it) => cleanArtworkQuery(it));
+        const enrich: ResolveDeps["enrich"] = async (slug) => {
+          // the facts block only (never throws, works for franchise hubs too); a cached full page is used when there
+          const hit = fresh(animeCache, userKey(c) + "|" + slug, ANIME_TTL_MS);
+          if (hit) {
+            const y = (hit.years || "").match(/\d{4}/g) || [];
+            return { original: hit.originalTitle, years: y.map((v) => parseInt(v, 10)) };
+          }
+          const facts = site.parseAnimeFacts(await c.get("/" + slug + "/"));
+          return { original: facts.originalTitle, years: facts.years };
+        };
+        const t0 = Date.now();
+        const art = await resolveArtwork(items, {
+          anilist,
+          kitsu,
+          enrich,
+          deadline: t0 + (deps.artworkBudgetMs || ARTWORK_BUDGET_MS),
+          log,
+        });
+        const total = Object.keys(art).length;
+        const hits = Object.keys(art).filter((k) => art[k] !== null).length;
+        log(
+          "service: artwork " +
+            items.length +
+            " asked, " +
+            hits +
+            " matched, " +
+            (total - hits) +
+            " none, " +
+            (items.length - total) +
+            " undecided in " +
+            (Date.now() - t0) +
+            " ms",
+        );
+        return { art };
+      }),
+
     proxyUrl: (p) =>
       run("proxyUrl", p, async () => {
         const url = requireString(p.url, "url");
+        if (isAllowedImage(url)) return { url: await proxy.imageUrlFor(url) };
         const ua = requireString(p.ua, "ua");
         if (!/^https?:\/\/[^\s]+$/i.test(url) || !isAllowedUpstream(url)) throw bad("bad url");
         return { url: await proxy.urlFor(url, ua) };
